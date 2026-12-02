@@ -176,13 +176,14 @@ export function getAlignerQuantity(checagem: any): number | null {
 
 /**
  * MID só se enquadra até 12 séries por arcada (pacote de até 52 alinhadores).
- * Usa a indicação do planejamento (estimativa de movimentação, limite de cima); sem estimativa, as séries da fase.
+ * Usa a indicação do planejamento (estimativa de movimentação, MENOR número da faixa — definido pela
+ * Esthetic Aligner em dez/2026); sem estimativa, as séries da fase.
  */
 export const MID_MAX_SERIES_POR_ARCADA = 12
 export function midForaDoEnquadramento(checagem: any): boolean {
   if (!checagem || typeof checagem !== 'object') return false
-  const sup = Number(checagem.estimativaSuperior?.max ?? checagem.estimativaGeral?.max ?? checagem.seriesFaseSuperior ?? 0)
-  const inf = Number(checagem.estimativaInferior?.max ?? checagem.estimativaGeral?.max ?? checagem.seriesFaseInferior ?? 0)
+  const sup = Number(checagem.estimativaSuperior?.min ?? checagem.estimativaGeral?.min ?? checagem.seriesFaseSuperior ?? 0)
+  const inf = Number(checagem.estimativaInferior?.min ?? checagem.estimativaGeral?.min ?? checagem.seriesFaseInferior ?? 0)
   return sup > MID_MAX_SERIES_POR_ARCADA || inf > MID_MAX_SERIES_POR_ARCADA
 }
 
