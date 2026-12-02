@@ -71,7 +71,7 @@ export default function DashboardPage() {
   const impersonateMutation = useMutation({
     mutationFn: (userId: string) => api.post(`/admin/impersonate/${userId}`).then(r => r.data),
     onSuccess: (data) => {
-      setAuth(data.user, data.accessToken, data.accessToken, [])
+      setAuth(data.user, data.accessToken, data.refreshToken, [])
       toast({ title: `Acessando como ${data.user.name}`, description: 'Você está impersonando este usuário. Faça logout para retornar.' })
       setShowImpersonate(false)
       navigate('/')

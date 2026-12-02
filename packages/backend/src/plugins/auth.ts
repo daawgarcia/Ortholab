@@ -52,9 +52,9 @@ class TokenService {
     return jwt.sign(payload, this.accessSecret, { expiresIn: (ttl || this.accessTtl) as any })
   }
 
-  signRefresh(user: { id: string; tokenVersion: number }) {
+  signRefresh(user: { id: string; tokenVersion: number }, ttl?: string) {
     const payload: RefreshTokenPayload = { id: user.id, type: 'refresh', tv: user.tokenVersion ?? 0 }
-    return jwt.sign(payload, this.refreshSecret, { expiresIn: this.refreshTtl as any })
+    return jwt.sign(payload, this.refreshSecret, { expiresIn: (ttl || this.refreshTtl) as any })
   }
 
   verifyAccess(token: string): AccessTokenPayload {

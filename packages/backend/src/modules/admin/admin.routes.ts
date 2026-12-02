@@ -135,6 +135,9 @@ export async function adminRoutes(fastify: FastifyInstance) {
     if (user.status !== UserStatus.ACTIVE) return reply.status(400).send({ error: 'Usuário inativo' })
 
     const accessToken = fastify.tokens.signAccess(user, '30m')
+    // Sessão de "Acessar como" com renovação própria, limitada a 2 h (antes o access token ia
+    // no lugar do refresh token, a renovação automática falhava e o admin caía no login)
+    const refreshToken = fastify.tokens.signRefresh(user, '2h')
 
     await fastify.audit.log(request, {
       action: 'admin.impersonate',
@@ -157,7 +160,7 @@ export async function adminRoutes(fastify: FastifyInstance) {
     )
 
     const payload = { id: user.id, email: user.email, role: user.role, name: user.name }
-    return { accessToken, user: payload, impersonated: true }
+    return { accessToken, refreshToken, user: payload, impersonated: true }
   })
 
   fastify.get('/stats', { preHandler: requireRole(Role.ADMIN) }, async (request) => {

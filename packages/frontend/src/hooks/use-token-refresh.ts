@@ -1,44 +1,50 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { useAuthStore } from '@/store/auth'
 import api from '@/lib/api'
 
+/** Segundos até o access token expirar (lê o "exp" do JWT; -1 se não der para ler). */
+function segundosParaExpirar(token: string | null): number {
+  if (!token) return -1
+  try {
+    const p = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+    return typeof p.exp === 'number' ? p.exp - Date.now() / 1000 : -1
+  } catch {
+    return -1
+  }
+}
+
 /**
- * Hook para auto-renovar o token a cada 14 minutos
- * Refresh token válido por 7d, access token por 15m
- * Renewamos a cada 14m pra ter margem de segurança
+ * Renova o access token antes de expirar (verifica a cada minuto e renova quando faltam
+ * menos de 2 minutos). Depende só do refresh token: a renovação troca o access token e,
+ * antes, isso disparava uma nova renovação em seguida, em laço.
  */
 export function useTokenRefresh() {
-  const { accessToken, refreshToken, setTokens, logout } = useAuthStore()
-  const refreshIntervalRef = useRef<NodeJS.Timeout | null>(null)
+  const refreshToken = useAuthStore((s) => s.refreshToken)
 
   useEffect(() => {
-    if (!refreshToken || !accessToken) {
-      if (refreshIntervalRef.current) clearInterval(refreshIntervalRef.current)
-      return
-    }
+    if (!refreshToken) return
+    let renovando = false
 
-    const refreshAccessToken = async () => {
+    const verificar = async () => {
+      const { accessToken, refreshToken: atual, setTokens, logout } = useAuthStore.getState()
+      if (!atual || renovando) return
+      const resta = segundosParaExpirar(accessToken)
+      if (resta > 120) return
+      renovando = true
       try {
-        const { data } = await api.post('/auth/refresh', { refreshToken })
-        setTokens(data.accessToken, refreshToken)
+        const { data } = await api.post('/auth/refresh', { refreshToken: atual })
+        setTokens(data.accessToken, atual)
       } catch (error) {
         console.error('Token refresh failed:', error)
         logout()
         window.location.href = '/login'
+      } finally {
+        renovando = false
       }
     }
 
-    // Refresh a cada 14 minutos (840000 ms)
-    const REFRESH_INTERVAL = 14 * 60 * 1000
-
-    // Fazer o refresh no mount se a margem for pequena
-    refreshAccessToken()
-
-    // Agendar refreshes periódicos
-    refreshIntervalRef.current = setInterval(refreshAccessToken, REFRESH_INTERVAL)
-
-    return () => {
-      if (refreshIntervalRef.current) clearInterval(refreshIntervalRef.current)
-    }
-  }, [refreshToken, accessToken, setTokens, logout])
+    verificar()
+    const id = setInterval(verificar, 60 * 1000)
+    return () => clearInterval(id)
+  }, [refreshToken])
 }
