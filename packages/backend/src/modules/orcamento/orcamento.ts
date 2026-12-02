@@ -3,6 +3,7 @@ import { PrismaClient, Role } from '@prisma/client'
 import { authenticate, requireRole, JwtPayload } from '../../plugins/auth'
 import {
   getCasePricingSnapshot, getProgressiveAlignerDiscountRate, getAllowedInstallmentOptions, isAlignerService,
+  midForaDoEnquadramento,
 } from '../services/pricing.utils'
 import { getPricingContext } from '../financial/pricing-context'
 import { calcularFrete, siglaUF } from './frete'
@@ -69,6 +70,20 @@ export async function calcularOrcamento(
   }
 }
 
+/** Aviso fixo de cada pacote, mostrado ao dentista na hora de escolher. */
+export const AVISO_PACOTE: Record<string, string> = {
+  UNIDADE: 'Se forem necessárias novas séries além das planejadas, a produção extra terá um novo custo.',
+  MID: 'Pacote de até 52 alinhadores.',
+  FULL: 'Alinhadores ilimitados.',
+}
+export const MOTIVO_MID_BLOQUEADO = 'Este pacote não se enquadra no tratamento: o planejamento indica mais de 12 séries por arcada.'
+
+/** Pacote que não pode ser escolhido para este caso (null = pode). */
+export function bloqueioPacote(caso: any, tipo: string): string | null {
+  if (tipo === 'MID' && midForaDoEnquadramento(caso?.checagem)) return MOTIVO_MID_BLOQUEADO
+  return null
+}
+
 export async function orcamentoRoutes(fastify: FastifyInstance) {
   /** Opções de pacote com o valor de cada uma, para o dentista escolher ao aprovar. */
   fastify.get('/caso/:caseId', { preHandler: authenticate }, async (request, reply) => {
@@ -89,17 +104,18 @@ export async function orcamentoRoutes(fastify: FastifyInstance) {
       return {
         semCobranca: true,
         pais: normalizarPais(caso.dentist.country),
-        opcoes: servicos.map(s => ({ servico: { id: s.id, nome: s.name, tipo: s.type }, parcelasPermitidas: ['1x'], parcelas: '1x' })),
+        opcoes: servicos.map(s => ({ servico: { id: s.id, nome: s.name, tipo: s.type }, parcelasPermitidas: ['1x'], parcelas: '1x', aviso: AVISO_PACOTE[s.type] || null, bloqueado: bloqueioPacote(caso, s.type) })),
       }
     }
     const opcoes = []
     for (const s of servicos) {
       const permitidas = getAllowedInstallmentOptions(s as any)
       const p = permitidas.includes(String(parcelas || '1x')) ? String(parcelas || '1x') : '1x'
+      const extra = { parcelasPermitidas: permitidas, aviso: AVISO_PACOTE[s.type] || null, bloqueado: bloqueioPacote(caso, s.type) }
       try {
-        opcoes.push({ ...(await calcularOrcamento(fastify.prisma, caso, s, { installmentOption: p, deliveryMethod: entrega })), parcelasPermitidas: permitidas })
+        opcoes.push({ ...(await calcularOrcamento(fastify.prisma, caso, s, { installmentOption: p, deliveryMethod: entrega })), ...extra })
       } catch (err: any) {
-        opcoes.push({ servico: { id: s.id, nome: s.name, tipo: s.type }, erro: err.message, parcelasPermitidas: permitidas })
+        opcoes.push({ servico: { id: s.id, nome: s.name, tipo: s.type }, erro: err.message, ...extra })
       }
     }
     return {

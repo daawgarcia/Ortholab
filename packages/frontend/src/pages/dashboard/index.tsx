@@ -116,7 +116,17 @@ export default function DashboardPage() {
       ? (adminStats?.casesByStatus?.find((s: any) => s.status === key)?._count?._all || 0)
       : cases.filter((item: any) => resolveCaseStatus(item) === key).length
 
-  const stats = [
+  const countIn = (keys: string[]) => keys.reduce((n, k) => n + statusCount(k), 0)
+  // Visão da dentista: etapas internas agrupadas do jeito que o cliente entende
+  const dentistStats = [
+    { label: 'Total de Pacientes',   value: total, icon: FolderOpen, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: 'Em Planejamento',      value: countIn(['IN_PLANNING', 'IN_MOVEMENT', 'LAB_APPROVAL', 'REVISION_REQUESTED']), icon: Clock, color: 'text-yellow-600', bg: 'bg-yellow-50' },
+    { label: 'Aguardando Aprovação', value: statusCount('WAITING_APPROVAL'), icon: AlertCircle, color: 'text-orange-600', bg: 'bg-orange-50' },
+    { label: 'Em Produção',          value: countIn(['APPROVED', 'PRINTING_3D', 'LABORATORY', 'EXPEDITION']), icon: Printer, color: 'text-purple-600', bg: 'bg-purple-50' },
+    { label: 'Caso Enviado',         value: countIn(['SHIPPED']), icon: Send, color: 'text-green-600', bg: 'bg-green-50' },
+  ]
+
+  const staffStats = [
     { label: 'Total de Pacientes',        value: user?.role === 'ADMIN' ? (adminStats?.totalPatients || 0) : total, icon: FolderOpen, color: 'text-blue-600',   bg: 'bg-blue-50' },
     { label: 'A Preparar',               value: statusCount('IN_PLANNING'),       icon: Clock,       color: 'text-yellow-600', bg: 'bg-yellow-50' },
     { label: 'A Movimentar',             value: statusCount('IN_MOVEMENT'),        icon: Package,     color: 'text-indigo-600', bg: 'bg-indigo-50' },
@@ -125,6 +135,7 @@ export default function DashboardPage() {
     { label: 'Em Recorte',               value: statusCount('LABORATORY'),         icon: Scissors,    color: 'text-pink-600',   bg: 'bg-pink-50' },
     { label: 'Em Postagem',              value: statusCount('EXPEDITION'),         icon: Send,        color: 'text-green-600',  bg: 'bg-green-50' },
   ]
+  const stats = user?.role === 'DENTIST' ? dentistStats : staffStats
 
   const billingStats = user?.role === 'ADMIN'
     ? [
@@ -217,7 +228,7 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4">
+      <div className={`grid grid-cols-2 sm:grid-cols-3 gap-4 ${stats.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-7'}`}>
         {stats.map(s => (
           <Card key={s.label}>
             <CardContent className="p-4">

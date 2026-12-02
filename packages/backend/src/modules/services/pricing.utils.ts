@@ -164,10 +164,26 @@ export function getChargeDetails(
 }
 
 /** Quantidade de alinhadores do caso: séries superiores + inferiores do planejamento 3D (Checagem). */
+/** 1 série = 2 alinhadores (um superior e um inferior da mesma etapa contam como séries separadas no PDF). */
+export const ALINHADORES_POR_SERIE = 2
+
+/** Quantidade de ALINHADORES do planejamento (séries superiores + inferiores, × 2). */
 export function getAlignerQuantity(checagem: any): number | null {
   if (!checagem || typeof checagem !== 'object') return null
   const total = Number(checagem.seriesFaseSuperior || 0) + Number(checagem.seriesFaseInferior || 0)
-  return total > 0 ? total : null
+  return total > 0 ? total * ALINHADORES_POR_SERIE : null
+}
+
+/**
+ * MID só se enquadra até 12 séries por arcada (pacote de até 52 alinhadores).
+ * Usa a indicação do planejamento (estimativa de movimentação, limite de cima); sem estimativa, as séries da fase.
+ */
+export const MID_MAX_SERIES_POR_ARCADA = 12
+export function midForaDoEnquadramento(checagem: any): boolean {
+  if (!checagem || typeof checagem !== 'object') return false
+  const sup = Number(checagem.estimativaSuperior?.max ?? checagem.estimativaGeral?.max ?? checagem.seriesFaseSuperior ?? 0)
+  const inf = Number(checagem.estimativaInferior?.max ?? checagem.estimativaGeral?.max ?? checagem.seriesFaseInferior ?? 0)
+  return sup > MID_MAX_SERIES_POR_ARCADA || inf > MID_MAX_SERIES_POR_ARCADA
 }
 
 /** Checagem Virtual 3D: inclusa se aprovada em até 30 dias do envio; depois disso, taxa de R$ 320. */

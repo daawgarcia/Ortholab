@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client'
-import { PROGRESSIVE_TYPES, getAlignerQuantity, getChecagemFee } from '../services/pricing.utils'
+import { PROGRESSIVE_TYPES, getAlignerQuantity, getChecagemFee, ALINHADORES_POR_SERIE } from '../services/pricing.utils'
 
 const SP_OFFSET_MS = 3 * 3600 * 1000 // America/Sao_Paulo (sem horário de verão)
 
@@ -24,7 +24,7 @@ type CaseLike = {
  * Contexto de preço de um caso:
  * - quantos casos (Unidade/MID/FULL) o mesmo dentista teve APROVADOS antes deste no mesmo mês
  *   (base do desconto progressivo; casos ainda não aprovados contam como aprovados agora);
- * - quantidade de alinhadores (Unidade) vinda do planejamento 3D;
+ * - quantidade de alinhadores (Unidade) vinda do planejamento 3D (séries × 2);
  * - taxa da Checagem 3D se aprovado mais de 30 dias após o envio para aprovação.
  */
 export async function getPricingContext(prisma: PrismaClient, c: CaseLike) {
@@ -54,6 +54,7 @@ export async function getPricingContext(prisma: PrismaClient, c: CaseLike) {
 
   // quantidade de alinhadores: o que o laboratório informou ao enviar para aprovação; se não houver, o PDF
   const lab = c.planejamentoLab
-  const quantityLab = lab ? Number(lab.seriesSuperior || 0) + Number(lab.seriesInferior || 0) : 0
+  // 1 série = 2 alinhadores
+  const quantityLab = lab ? (Number(lab.seriesSuperior || 0) + Number(lab.seriesInferior || 0)) * ALINHADORES_POR_SERIE : 0
   return { approvedBefore, quantity: quantityLab > 0 ? quantityLab : getAlignerQuantity(c.checagem), checagemFee }
 }

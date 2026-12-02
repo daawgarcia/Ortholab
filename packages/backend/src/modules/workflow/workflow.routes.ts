@@ -4,7 +4,7 @@ import { FastifyInstance } from 'fastify'
 import { authenticate, JwtPayload } from '../../plugins/auth'
 import { Role } from '@prisma/client'
 import { EventMailer } from '../mailer/event-mailer'
-import { calcularOrcamento } from '../orcamento/orcamento'
+import { calcularOrcamento, bloqueioPacote } from '../orcamento/orcamento'
 import { applyCouponDiscount, getAllowedInstallmentOptions, getChargeAmountForCase, isAlignerService, normalizeInstallmentOption, serviceMatchesProductType } from '../services/pricing.utils'
 
 const WORKFLOW_STAGES = [
@@ -145,6 +145,9 @@ export async function workflowEventRoutes(fastify: FastifyInstance) {
     if (service && !serviceMatchesProductType(caseData.productType, service.type)) {
       throw new Error('Este produto/pacote não é compatível com o tipo de tratamento do paciente')
     }
+    // MID não se enquadra quando o planejamento indica mais de 12 séries por arcada
+    const bloqueio = service ? bloqueioPacote(caseData, service.type) : null
+    if (bloqueio) throw new Error(bloqueio)
 
     const normalizedInstallment = service ? normalizeInstallmentOption(installmentOption) : null
     if (service) {

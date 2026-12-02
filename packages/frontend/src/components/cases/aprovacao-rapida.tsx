@@ -28,7 +28,7 @@ export function AprovacaoRapida({ caso }: { caso: any }) {
     enabled: aberto,
   })
   const opcoes: any[] = data?.opcoes || []
-  const escolhida = opcoes.find(o => o.servico.id === serviceId) || null
+  const escolhida = opcoes.find(o => o.servico.id === serviceId && !o.bloqueado) || null
   // fora do Brasil: só escolhe o pacote (sem valores, parcelas ou frete — o laboratório do país acerta direto)
   const semCobranca = !!data?.semCobranca
 
@@ -66,7 +66,14 @@ export function AprovacaoRapida({ caso }: { caso: any }) {
             <p className="mb-2 text-sm font-medium text-gray-700">1. Escolha o pacote</p>
             {isLoading && <Loader2 className="w-5 h-5 animate-spin text-gray-400" />}
             <div className="grid gap-2 sm:grid-cols-3">
-              {opcoes.map(o => (
+              {opcoes.map(o => o.bloqueado ? (
+                <div key={o.servico.id} aria-disabled="true"
+                  className="rounded-lg p-3 text-left ring-1 ring-rose-300 bg-rose-50 cursor-not-allowed">
+                  <p className="font-semibold text-rose-700">{o.servico.nome.replace(/^EA /, '')}</p>
+                  {!semCobranca && !o.erro && <p className="text-lg font-bold text-rose-400 line-through">{brl(o.totalSemFrete)}</p>}
+                  <p className="mt-1 text-[11px] font-medium text-rose-700">{o.bloqueado}</p>
+                </div>
+              ) : (
                 <button key={o.servico.id} disabled={!!o.erro} onClick={() => { setServiceId(o.servico.id) }}
                   className={`rounded-lg p-3 text-left ring-1 transition ${serviceId === o.servico.id ? 'ring-2 ring-primary bg-primary/5' : 'ring-gray-200 hover:ring-gray-300'} ${o.erro ? 'opacity-50' : ''}`}>
                   <p className="font-semibold text-gray-900">{o.servico.nome.replace(/^EA /, '')}</p>
@@ -77,6 +84,7 @@ export function AprovacaoRapida({ caso }: { caso: any }) {
                         {o.quantidade && <p className="text-[11px] text-gray-500">{o.quantidade} alinhadores × {brl(o.precoUnitario)}</p>}
                         {o.descontoProgressivo > 0 && <p className="text-[11px] text-emerald-700">{o.casoNoMes}º caso do mês: -{o.descontoProgressivo}%</p>}
                       </>}
+                  {o.aviso && <p className={`mt-1.5 text-[11px] leading-snug ${o.servico.tipo === 'UNIDADE' ? 'text-amber-700' : 'text-gray-600'}`}>{o.aviso}</p>}
                 </button>
               ))}
             </div>

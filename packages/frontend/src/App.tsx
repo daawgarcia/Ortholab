@@ -3,7 +3,8 @@ import { useAuthStore } from '@/store/auth'
 import { useTokenRefresh } from '@/hooks/use-token-refresh'
 import { Toaster } from '@/components/ui/toaster'
 import { PushModal } from '@/components/push-modal'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import api from '@/lib/api'
 
 import LoginPage from '@/pages/auth/login'
@@ -66,6 +67,17 @@ function ProtectedRoute({ children, roles }: { children: React.ReactNode; roles?
 export default function App() {
   const { user, pendingPushes, clearPushes, setAuth, accessToken, refreshToken } = useAuthStore()
   useTokenRefresh()
+
+  // Troca de usuário (login, "Acessar como", saída): descarta os dados em cache da sessão anterior,
+  // senão a tela inicial da dentista mostrava os números do admin (Ortholab inteiro)
+  const qc = useQueryClient()
+  const usuarioAnterior = useRef(user?.id)
+  useEffect(() => {
+    if (usuarioAnterior.current !== user?.id) {
+      usuarioAnterior.current = user?.id
+      qc.resetQueries()
+    }
+  }, [user?.id, qc])
 
   // Poll for new pushes every 60s while logged in
   useEffect(() => {
