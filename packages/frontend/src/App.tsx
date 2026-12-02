@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useAuthStore } from '@/store/auth'
+import { useNovaVersao } from '@/hooks/use-nova-versao'
 import { useTokenRefresh } from '@/hooks/use-token-refresh'
 import { Toaster } from '@/components/ui/toaster'
 import { PushModal } from '@/components/push-modal'
@@ -57,6 +58,12 @@ import ProjectsPage from '@/pages/projects'
 const WORKFLOW_ROLES = ['LAB_TECH', 'ADMIN', 'FINANCIAL', 'EXPEDITION', 'SELLER']
 const PATIENT_ROLES = ['DENTIST', 'LAB_TECH', 'ADMIN', 'FINANCIAL', 'SELLER', 'EXPEDITION']
 
+/** Recarrega a página na próxima troca de tela quando sai uma versão nova do sistema. */
+function VigiaVersao() {
+  useNovaVersao()
+  return null
+}
+
 function ProtectedRoute({ children, roles }: { children: React.ReactNode; roles?: string[] }) {
   const { user } = useAuthStore()
   if (!user) return <Navigate to="/login" replace />
@@ -97,6 +104,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <VigiaVersao />
       {user && pendingPushes.length > 0 && (
         <PushModal pushes={pendingPushes} onClose={clearPushes} />
       )}
