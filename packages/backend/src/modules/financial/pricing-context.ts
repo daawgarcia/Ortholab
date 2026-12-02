@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client'
-import { PROGRESSIVE_TYPES, getAlignerQuantity, getChecagemFee, ALINHADORES_POR_SERIE } from '../services/pricing.utils'
+import { PROGRESSIVE_TYPES, getAlignerQuantity, getChecagemFee, ALINHADORES_POR_SERIE, seriesEstimadasTratamento } from '../services/pricing.utils'
 
 const SP_OFFSET_MS = 3 * 3600 * 1000 // America/Sao_Paulo (sem horário de verão)
 
@@ -52,9 +52,11 @@ export async function getPricingContext(prisma: PrismaClient, c: CaseLike) {
     checagemFee = getChecagemFee(sent?.createdAt, approvedAt)
   }
 
-  // quantidade de alinhadores: o que o laboratório informou ao enviar para aprovação; se não houver, o PDF
+  // Quantidade de alinhadores (Unidade) = TRATAMENTO estimado no PDF (menor número da faixa de cada arcada),
+  // 1 série = 2 alinhadores. Sem estimativa: o que o laboratório informou para a fase; por último, as séries da fase no PDF.
+  const estimado = seriesEstimadasTratamento(c.checagem)
   const lab = c.planejamentoLab
-  // 1 série = 2 alinhadores
   const quantityLab = lab ? (Number(lab.seriesSuperior || 0) + Number(lab.seriesInferior || 0)) * ALINHADORES_POR_SERIE : 0
-  return { approvedBefore, quantity: quantityLab > 0 ? quantityLab : getAlignerQuantity(c.checagem), checagemFee }
+  const quantity = estimado ? estimado.total * ALINHADORES_POR_SERIE : (quantityLab > 0 ? quantityLab : getAlignerQuantity(c.checagem))
+  return { approvedBefore, quantity, checagemFee, seriesTratamento: estimado }
 }

@@ -81,7 +81,9 @@ export function AprovacaoRapida({ caso }: { caso: any }) {
                     ? <p className="text-xs text-gray-500">{o.erro}</p>
                     : <>
                         <p className="text-lg font-bold text-primary">{brl(o.totalSemFrete)}</p>
-                        {o.quantidade && <p className="text-[11px] text-gray-500">{o.quantidade} alinhadores × {brl(o.precoUnitario)}</p>}
+                        {o.quantidade && <p className="text-[11px] text-gray-500">{o.quantidade} alinhadores{o.seriesTratamento ? ` (${o.seriesTratamento.total} séries estimadas)` : ''} × {brl(o.precoUnitario)}</p>}
+                        {o.primeiroEnvio && <p className="text-[11px] text-gray-700">Primeiro envio: {o.primeiroEnvio.superior} séries superiores e {o.primeiroEnvio.inferior} inferiores</p>}
+                        {o.servico.tipo === 'UNIDADE' && o.parcelas !== '1x' && <p className="text-[11px] text-emerald-700">{o.parcelas} sem juros</p>}
                         {o.descontoProgressivo > 0 && <p className="text-[11px] text-emerald-700">{o.casoNoMes}º caso do mês: -{o.descontoProgressivo}%</p>}
                       </>}
                   {o.aviso && <p className={`mt-1.5 text-[11px] leading-snug ${o.servico.tipo === 'UNIDADE' ? 'text-amber-700' : 'text-gray-600'}`}>{o.aviso}</p>}

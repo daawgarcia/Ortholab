@@ -75,7 +75,8 @@ export function getAllowedInstallmentOptions(service: ServiceLike) {
     if (price.groupId === 'INSTALLMENT_21') available.add('21x')
   }
 
-  if (serviceType === 'UNIDADE') return ['1x']
+  // UNIDADE: parcelamento sem juros (valor total dividido igualmente)
+  if (serviceType === 'UNIDADE') return ['1x', '6x', '12x']
   if (serviceType === 'MID') {
     const options = ['1x', '6x', '12x'].filter((item) => available.has(item))
     return options.length ? options : ['1x']
@@ -117,7 +118,8 @@ export function getChargeDetails(
     '21x': 'INSTALLMENT_21',
   }
 
-  const groupId = groupMap[normalized] ?? 'CASH'
+  // UNIDADE: sempre o preço por alinhador à vista; parcelar não muda o total (sem juros)
+  const groupId = normalizeServiceType(service.type) === 'UNIDADE' ? 'CASH' : (groupMap[normalized] ?? 'CASH')
   const prices = service.prices || []
   const tier = Number(opts.discountTier || 0)
   const isBase = (entry: PriceEntry) => !entry.groupId || !String(entry.groupId).includes(':')
@@ -180,6 +182,20 @@ export function getAlignerQuantity(checagem: any): number | null {
  * Esthetic Aligner em dez/2026); sem estimativa, as séries da fase.
  */
 export const MID_MAX_SERIES_POR_ARCADA = 12
+
+/**
+ * Séries do TRATAMENTO estimado (menor número da faixa de cada arcada), base da cobrança da Unidade.
+ * Sem estimativa no PDF, null (aí vale o que o laboratório informou para a fase).
+ */
+export function seriesEstimadasTratamento(checagem: any): { superior: number; inferior: number; total: number } | null {
+  if (!checagem || typeof checagem !== 'object') return null
+  const geral = checagem.estimativaGeral?.min
+  const sup = Number(checagem.estimativaSuperior?.min ?? geral ?? NaN)
+  const inf = Number(checagem.estimativaInferior?.min ?? geral ?? NaN)
+  if (!Number.isFinite(sup) && !Number.isFinite(inf)) return null
+  const s = Number.isFinite(sup) ? sup : 0, i = Number.isFinite(inf) ? inf : 0
+  return s + i > 0 ? { superior: s, inferior: i, total: s + i } : null
+}
 export function midForaDoEnquadramento(checagem: any): boolean {
   if (!checagem || typeof checagem !== 'object') return false
   const sup = Number(checagem.estimativaSuperior?.min ?? checagem.estimativaGeral?.min ?? checagem.seriesFaseSuperior ?? 0)

@@ -52,8 +52,18 @@ export async function calcularOrcamento(
     ? { valor: 0, uf: null, cidade: null, origem: 'Retira no laboratório' }
     : await calcularFrete(prisma, caso.dentist)
   const total = Number((snap.finalAmount + valorGuias + (frete.valor || 0)).toFixed(2))
+  // Unidade: cobra o tratamento estimado; informa o que vai no primeiro envio (fase definida pelo laboratório / PDF)
+  let primeiroEnvio: { superior: number; inferior: number } | null = null
+  if (servico.type === 'UNIDADE') {
+    const lab = caso.planejamentoLab
+    const sup = Number(lab?.seriesSuperior ?? caso.checagem?.seriesFaseSuperior ?? 0)
+    const inf = Number(lab?.seriesInferior ?? caso.checagem?.seriesFaseInferior ?? 0)
+    if (sup + inf > 0) primeiroEnvio = { superior: sup, inferior: inf }
+  }
   return {
     servico: { id: servico.id, nome: servico.name, tipo: servico.type },
+    seriesTratamento: servico.type === 'UNIDADE' ? ctx.seriesTratamento : null,
+    primeiroEnvio,
     parcelas: snap.installmentOption,
     quantidade: servico.type === 'UNIDADE' ? snap.quantity : null,
     precoUnitario: snap.unitPrice,
@@ -72,7 +82,7 @@ export async function calcularOrcamento(
 
 /** Aviso fixo de cada pacote, mostrado ao dentista na hora de escolher. */
 export const AVISO_PACOTE: Record<string, string> = {
-  UNIDADE: 'Se forem necessárias novas séries além das planejadas, a produção extra terá um novo custo.',
+  UNIDADE: 'Valor do tratamento estimado. As séries seguem em envios por fase, sem nova cobrança; se forem necessárias séries além das estimadas, a produção extra terá um novo custo.',
   MID: 'Pacote de até 52 alinhadores.',
   FULL: 'Alinhadores ilimitados.',
 }
