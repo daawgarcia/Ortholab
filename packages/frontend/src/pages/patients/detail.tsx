@@ -250,11 +250,11 @@ function WorkflowTab({ cases, patientId }: { cases: any[]; patientId: string }) 
                     <p>1. Enviar fotos do paciente</p>
                     <p>2. Enviar modelos digitais</p>
                     <p>3. Preencher as fichas necessárias</p>
-                    <p>4. Registrar o recebimento para iniciar o workflow</p>
+                    {canStartWorkflow && <p>4. Registrar o recebimento para iniciar o workflow</p>}
                   </div>
                 </div>
               ) : (
-                <div className="bg-blue-50 border border-blue-200 rounded-lg text-blue-700 p-4">Nenhum fluxo em aberto. Registre o recebimento dos modelos para iniciar o processo.</div>
+                <div className="bg-blue-50 border border-blue-200 rounded-lg text-blue-700 p-4">{canStartWorkflow ? 'Nenhum fluxo em aberto. Registre o recebimento dos modelos para iniciar o processo.' : 'Nenhum fluxo em aberto no momento.'}</div>
               )}
               {canStartWorkflow ? (
                 <Button size="sm" className="w-full" onClick={() => startWorkflowMutation.mutate()} disabled={startWorkflowMutation.isLoading}>

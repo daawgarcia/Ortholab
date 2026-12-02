@@ -69,7 +69,7 @@ const ES: Record<string, string> = {
   'Data de Nascimento': 'Fecha de nacimiento', 'Data de nascimento': 'Fecha de nacimiento', 'Dentista *': 'Dentista *', 'Selecione o dentista': 'Selecciona el dentista',
   'Dentes': 'Dientes', 'Tipo de Tratamento *': 'Tipo de tratamiento *', 'Planejamento Alinhadores': 'Planificación de alineadores', 'Alinhadores': 'Alineadores',
   'Contenção': 'Contención', 'Placa Miorrelaxante': 'Placa miorrelajante', 'A faturar (como no Ortholab 1)': 'Por facturar (como en Ortholab 1)', 'Faturados': 'Facturados', 'Caixa': 'Caja', 'sem caixa': 'sin caja', 'EA Mio': 'EA Mio', 'EA Guard': 'EA Guard', 'Paciente cadastrado com sucesso': 'Paciente registrado con éxito',
-  'Selecione o tipo de tratamento': 'Selecciona el tipo de tratamiento', 'Escolha Alinhadores, Contenção, EA Air², EA Mio ou EA Guard para continuar.': 'Elige Alineadores, Contención, EA Air², EA Mio o EA Guard para continuar.',
+  'Selecione o tipo de tratamento': 'Selecciona el tipo de tratamiento', 'Escolha Alinhadores, Contenção, EA Air² ou EA Mio para continuar.': 'Elige Alineadores, Contención, EA Air² o EA Mio para continuar.', 'Nenhum fluxo em aberto no momento.': 'Ningún flujo abierto por el momento.',
   'Observações adicionais...': 'Observaciones adicionales...', 'Nome completo': 'Nombre completo', 'Salvar': 'Guardar', 'Voltar': 'Volver',
   'Cadastrar paciente': 'Registrar paciente', 'Enviar': 'Enviar', 'Próximo': 'Siguiente', 'Anterior': 'Anterior', 'Erro': 'Error', 'Erro ao salvar': 'Error al guardar',
   'Melhorar os seguintes dentes:': 'Mejorar los siguientes dientes:', 'Superior *': 'Superior *', 'Inferior *': 'Inferior *', 'Attachments *': 'Attachments *',
@@ -84,7 +84,7 @@ const ES: Record<string, string> = {
   'Ficha de novos produtos salva': 'Ficha de nuevos productos guardada', 'Ficha de Finalização': 'Ficha de finalización', 'Dentes (estado atual)': 'Dientes (estado actual)',
   'Movimentos por dente': 'Movimientos por diente', 'Intrusão': 'Intrusión', 'Extrusão': 'Extrusión', 'Vestibularização': 'Vestibularización',
   'Lingualização': 'Lingualización', 'Mesiação': 'Mesialización', 'Distalização': 'Distalización', 'Rotação M': 'Rotación M', 'Rotação D': 'Rotación D',
-  'Espaços interproximais (mm)': 'Espacios interproximales (mm)', 'Ficha de finalização salva': 'Ficha de finalización guardada',
+  'Espaços interproximais (mm)': 'Espacios interproximales (mm)', 'Ficha de finalização salva': 'Ficha de finalización guardada', 'Ficha de planejamento salva': 'Ficha de planificación guardada', 'Não foi possível salvar a ficha': 'No se pudo guardar la ficha', 'Clique no dente para alterar': 'Haz clic en el diente para cambiarlo', '(Clique no dente para alterar)': '(Haz clic en el diente para cambiarlo)',
   'Ficha de Planejamento': 'Ficha de planificación', 'Arcada superior': 'Arcada superior', 'Arcada inferior': 'Arcada inferior',
 
   // caso

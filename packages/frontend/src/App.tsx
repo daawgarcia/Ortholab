@@ -37,6 +37,7 @@ import PatientDetailPage from '@/pages/patients/detail'
 import DentistsPage from '@/pages/dentists'
 import DentistDetailPage from '@/pages/dentists/detail'
 import CompletionFormPage from '@/pages/patients/forms/completion'
+import PlanningFormPage from '@/pages/patients/forms/planning'
 import OtherServicesFormPage from '@/pages/patients/forms/other-services'
 import NewClinicalRecordPage from '@/pages/patients/forms/clinical-record'
 import DentistFinancialPage from '@/pages/dentist-financial'
@@ -124,6 +125,7 @@ export default function App() {
           <Route path="patients/new" element={<ProtectedRoute roles={PATIENT_ROLES}><NewPatientPage /></ProtectedRoute>} />
           <Route path="patients/:id" element={<ProtectedRoute roles={PATIENT_ROLES}><PatientDetailPage /></ProtectedRoute>} />
           <Route path="patients/:id/edit" element={<ProtectedRoute roles={PATIENT_ROLES}><NewPatientPage /></ProtectedRoute>} />
+          <Route path="patients/:patientId/forms/planning/new" element={<ProtectedRoute roles={PATIENT_ROLES}><PlanningFormPage /></ProtectedRoute>} />
           <Route path="patients/:patientId/forms/completion/new" element={<ProtectedRoute roles={PATIENT_ROLES}><CompletionFormPage /></ProtectedRoute>} />
           <Route path="patients/:patientId/forms/other-services/new" element={<ProtectedRoute roles={PATIENT_ROLES}><OtherServicesFormPage /></ProtectedRoute>} />
           <Route path="patients/:patientId/clinical-records/new" element={<ProtectedRoute roles={PATIENT_ROLES}><NewClinicalRecordPage /></ProtectedRoute>} />

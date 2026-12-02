@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { cn } from '@/lib/utils'
 
 const UPPER = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28]
@@ -8,11 +7,16 @@ type ToothState = 'normal' | 'implant' | 'prosthesis' | 'absent'
 
 const STATES: ToothState[] = ['normal', 'implant', 'prosthesis', 'absent']
 
-const STATE_CONFIG: Record<ToothState, { label: string; abbr: string; bg: string; border: string; text: string }> = {
-  normal:     { label: 'Normal',        abbr: '',  bg: 'bg-white',         border: 'border-gray-200', text: 'text-gray-400' },
-  implant:    { label: 'Implante',      abbr: 'I', bg: 'bg-blue-50',       border: 'border-blue-400', text: 'text-blue-600' },
-  prosthesis: { label: 'Prótese Fixa',  abbr: 'P', bg: 'bg-orange-50',     border: 'border-orange-400', text: 'text-orange-600' },
-  absent:     { label: 'Ausente',       abbr: 'X', bg: 'bg-gray-100',      border: 'border-gray-300', text: 'text-gray-500' },
+// Imagens copiadas do Ortholab 1 (public/teeth/{dente}-{estado}.png)
+const STATE_CONFIG: Record<ToothState, { label: string; image: string }> = {
+  normal:     { label: 'Normal',       image: 'unselected' },
+  implant:    { label: 'Implante',     image: 'implant' },
+  prosthesis: { label: 'Prótese Fixa', image: 'fixed_prosthesis' },
+  absent:     { label: 'Ausente',      image: 'toothless' },
+}
+
+export function toothImage(tooth: number, image: string) {
+  return `/teeth/${tooth}-${image}.png`
 }
 
 interface ToothData {
@@ -25,30 +29,43 @@ interface DentalChartProps {
   readOnly?: boolean
 }
 
-function Tooth({ number, state, onClick }: { number: number; state: ToothState; onClick: () => void }) {
-  const cfg = STATE_CONFIG[state]
+function ToothButton({ number, image, title, active, onClick, disabled }: {
+  number: number; image: string; title: string; active?: boolean; onClick?: () => void; disabled?: boolean
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
-      title={`Dente ${number} — ${cfg.label}. Clique para alterar.`}
+      disabled={disabled}
+      title={title}
       className={cn(
-        'flex flex-col items-center gap-0.5 group',
-        'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded'
+        'flex flex-col items-center gap-0.5 group rounded px-0.5',
+        'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+        disabled ? 'cursor-default' : 'cursor-pointer'
       )}
     >
-      <span className="text-[10px] font-medium text-gray-400 group-hover:text-gray-600 leading-none">{number}</span>
-      <div className={cn(
-        'w-8 h-10 rounded border-2 flex items-center justify-center text-[11px] font-bold transition-all',
-        cfg.bg, cfg.border, cfg.text,
-        'hover:scale-105 hover:shadow-sm'
-      )}>
-        {cfg.abbr}
-      </div>
+      <span className={cn('text-[10px] font-medium leading-none', active ? 'text-primary' : 'text-gray-400 group-hover:text-gray-600')}>{number}</span>
+      <img
+        src={toothImage(number, image)}
+        alt={`Dente ${number}`}
+        draggable={false}
+        className={cn('h-[50px] w-auto select-none transition-transform', !disabled && 'group-hover:scale-105')}
+      />
     </button>
   )
 }
 
+function Arches({ render }: { render: (n: number) => React.ReactNode }) {
+  return (
+    <div className="space-y-2 overflow-x-auto">
+      <div className="flex gap-0.5 justify-center min-w-max mx-auto">{UPPER.map(render)}</div>
+      <div className="border-t border-dashed border-gray-200 my-1" />
+      <div className="flex gap-0.5 justify-center min-w-max mx-auto">{LOWER.map(render)}</div>
+    </div>
+  )
+}
+
+/** Estado atual dos dentes (normal, implante, prótese fixa, ausente), como no Ortholab 1. */
 export function DentalChart({ value = {}, onChange, readOnly = false }: DentalChartProps) {
   const cycleState = (tooth: number) => {
     if (readOnly || !onChange) return
@@ -60,34 +77,49 @@ export function DentalChart({ value = {}, onChange, readOnly = false }: DentalCh
 
   return (
     <div className="space-y-2">
-      <div className="flex gap-1.5 flex-wrap justify-center">
-        {UPPER.map(n => (
-          <Tooth key={n} number={n} state={value[n] || 'normal'} onClick={() => cycleState(n)} />
-        ))}
-      </div>
-      <div className="border-t border-dashed border-gray-200 my-1" />
-      <div className="flex gap-1.5 flex-wrap justify-center">
-        {LOWER.map(n => (
-          <Tooth key={n} number={n} state={value[n] || 'normal'} onClick={() => cycleState(n)} />
-        ))}
-      </div>
+      <Arches render={n => {
+        const cfg = STATE_CONFIG[value[n] || 'normal']
+        return (
+          <ToothButton key={n} number={n} image={cfg.image} disabled={readOnly}
+            title={`Dente ${n} — ${cfg.label}${readOnly ? '' : '. Clique para alterar.'}`}
+            onClick={() => cycleState(n)} />
+        )
+      }} />
       {!readOnly && (
-        <div className="flex gap-4 justify-center pt-1">
+        <div className="flex gap-4 justify-center pt-1 flex-wrap items-center">
           {STATES.map(s => {
             const cfg = STATE_CONFIG[s]
             return (
               <div key={s} className="flex items-center gap-1.5">
-                <div className={cn('w-4 h-4 rounded border-2 flex items-center justify-center text-[9px] font-bold', cfg.bg, cfg.border, cfg.text)}>
-                  {cfg.abbr}
-                </div>
+                <img src={toothImage(11, cfg.image)} alt="" className="h-6 w-auto" />
                 <span className="text-xs text-gray-500">{cfg.label}</span>
               </div>
             )
           })}
-          <span className="text-xs text-gray-400 ml-2">(Clique para ciclar)</span>
+          <span className="text-xs text-gray-400 ml-2">(Clique no dente para alterar)</span>
         </div>
       )}
     </div>
+  )
+}
+
+/** Dentes a melhorar na ficha de planejamento (cinza = não selecionado, amarelo = melhorar), como no Ortholab 1. */
+export function PlanningTeeth({ value = [], onChange, readOnly = false }: {
+  value?: number[]; onChange?: (v: number[]) => void; readOnly?: boolean
+}) {
+  const toggle = (n: number) => {
+    if (readOnly || !onChange) return
+    onChange(value.includes(n) ? value.filter(t => t !== n) : [...value, n])
+  }
+  return (
+    <Arches render={n => {
+      const selected = value.includes(n)
+      return (
+        <ToothButton key={n} number={n} image={selected ? 'rectify' : 'unselected'} active={selected} disabled={readOnly}
+          title={`Dente ${n}${selected ? ' — melhorar' : ''}`}
+          onClick={() => toggle(n)} />
+      )
+    }} />
   )
 }
 
