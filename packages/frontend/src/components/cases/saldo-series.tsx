@@ -28,6 +28,15 @@ export function SaldoSeriesSelo({ patientId }: { patientId?: string | null }) {
   }
   const nome = String(s.pacote || '').replace(/^EA /, '')
   const andamento = s.emAndamento ? ` (+${s.emAndamento} neste envio)` : ''
+  if (s.porFase || (s.contratadas == null && s.tipo !== 'FULL')) {
+    // Unidade do Ortholab 1 (paga por fase) ou pacote sem quantidade informada: só o que foi produzido
+    return (
+      <div className="rounded-lg border bg-white px-3 py-1.5 text-right leading-tight" title={`Pacote do caso #${s.contratoCaso}`}>
+        <p className="text-[10px] uppercase tracking-wide text-gray-400">{nome} · {s.porFase ? 'paga por fase' : 'séries não informadas'}</p>
+        <p className="text-sm font-semibold text-gray-800 tabular-nums">{s.produzidas} séries {dentista ? 'utilizadas' : 'produzidas'}{andamento}</p>
+      </div>
+    )
+  }
   if (s.contratadas == null) {
     return (
       <div className="rounded-lg border bg-white px-3 py-1.5 text-right leading-tight" title={`Pacote do caso #${s.contratoCaso}`}>

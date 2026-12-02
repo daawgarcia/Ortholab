@@ -45,6 +45,14 @@ export async function saldoSeries(prisma: PrismaClient, patientId: string) {
   }
   const pac = pacoteDoCaso(contrato)!
   const tipo = pac.tipo
+  if (tipo === 'UNIDADE' && contrato.legacyId) {
+    // Unidade do Ortholab 1: paga por fase, não tem saldo — só mostra o que já foi produzido
+    const desdeU = casos.filter(c => c.createdAt >= contrato.createdAt)
+    const produzidasU = desdeU.filter(c => PRODUZIDO.includes(c.status as any)).reduce((n, c) => n + series(c.planejamentoLab), 0)
+    const andamentoU = desdeU.filter(c => EM_ANDAMENTO.includes(c.status as any)).reduce((n, c) => n + series(c.planejamentoLab), 0)
+    return { pacote: pac.nome, tipo, contratoCaso: contrato.caseNumber, semPacote: false, porFase: true,
+      contratadas: null, produzidas: produzidasU, emAndamento: andamentoU, saldo: null, excede: false, excedente: 0 }
+  }
   let contratadas: number | null = null
   if (tipo === 'MID') contratadas = MID_SERIES_CONTRATADAS
   if (tipo === 'UNIDADE') {
@@ -57,7 +65,7 @@ export async function saldoSeries(prisma: PrismaClient, patientId: string) {
   const emAndamento = desde.filter(c => EM_ANDAMENTO.includes(c.status as any)).reduce((n, c) => n + series(c.planejamentoLab), 0)
   const excede = contratadas != null && produzidas + emAndamento > contratadas
   return {
-    pacote: pac.nome, tipo, contratoCaso: contrato.caseNumber, semPacote: false,
+    pacote: pac.nome, tipo, contratoCaso: contrato.caseNumber, semPacote: false, porFase: false,
     contratadas, produzidas, emAndamento,
     saldo: contratadas != null ? Math.max(0, contratadas - produzidas) : null,
     excede, excedente: excede ? produzidas + emAndamento - (contratadas as number) : 0,
@@ -80,6 +88,8 @@ export async function continuidadeDoCaso(prisma: PrismaClient, caso: { id: strin
   if (!contrato) return null
   const pac = pacoteDoCaso(contrato)!
   const tipo = pac.tipo
+  // Unidade do Ortholab 1 era paga por fase: a próxima fase escolhe pacote normalmente
+  if (tipo === 'UNIDADE' && contrato.legacyId) return null
   let contratadas: number | null = null
   if (tipo === 'MID') contratadas = MID_SERIES_CONTRATADAS
   if (tipo === 'UNIDADE') {
