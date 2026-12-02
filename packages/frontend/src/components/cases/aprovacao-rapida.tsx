@@ -34,7 +34,7 @@ export function AprovacaoRapida({ caso }: { caso: any }) {
   const semCobranca = !!data?.semCobranca
 
   const aprovar = useMutation({
-    mutationFn: () => api.post(`/workflow/case/${caso.id}/approve`, cont ? { continuidade: true } : {
+    mutationFn: () => api.post(`/workflow/case/${caso.id}/approve`, cont ? { continuidade: true, deliveryMethod: entrega } : {
       serviceId, ...(semCobranca ? {} : { installmentOption: escolhida?.parcelas || parcelas, deliveryMethod: entrega }),
     }),
     onSuccess: () => {
@@ -65,7 +65,7 @@ export function AprovacaoRapida({ caso }: { caso: any }) {
 
           {cont && (
             <div className="rounded-lg bg-emerald-50 p-4 ring-1 ring-emerald-200 text-sm space-y-1">
-              <p className="font-semibold text-emerald-900">Continuidade do tratamento — sem nova cobrança</p>
+              <p className="font-semibold text-emerald-900">Continuidade do tratamento — sem nova cobrança do pacote</p>
               <p className="text-emerald-900/80">
                 {String(cont.pacote).replace(/^EA /, '')} contratado no caso #{cont.contratoCaso}. Este envio: <strong>{cont.esteEnvio} séries</strong>.
                 {cont.contratadas != null
@@ -77,6 +77,27 @@ export function AprovacaoRapida({ caso }: { caso: any }) {
                   {cont.excedentes} série(s) deste envio passam do contratado e serão cobradas: <strong>{brl(cont.valorExtra)}</strong> ({brl(cont.precoSerie)} por série, 2 alinhadores cada).
                 </p>
               )}
+            </div>
+          )}
+
+          {cont && !cont.semCobranca && (
+            <div className="space-y-3">
+              <div>
+                <p className="mb-2 text-sm font-medium text-gray-700">Entrega deste envio</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button onClick={() => setEntrega('ENTREGA')} className={`flex items-center gap-2 rounded-lg p-3 text-sm ring-1 ${entrega === 'ENTREGA' ? 'ring-2 ring-primary bg-primary/5' : 'ring-gray-200'}`}>
+                    <Truck className="w-4 h-4" /> Enviar (SEDEX)
+                  </button>
+                  <button onClick={() => setEntrega('RETIRA')} className={`flex items-center gap-2 rounded-lg p-3 text-sm ring-1 ${entrega === 'RETIRA' ? 'ring-2 ring-primary bg-primary/5' : 'ring-gray-200'}`}>
+                    <Store className="w-4 h-4" /> Retirar (sem frete)
+                  </button>
+                </div>
+              </div>
+              <div className="rounded-lg bg-gray-50 p-3 text-sm space-y-1">
+                {cont.excedentes > 0 && <div className="flex justify-between"><span>Séries além do contratado ({cont.excedentes})</span><span>{brl(cont.valorExtra)}</span></div>}
+                {cont.frete && <div className="flex justify-between"><span>Frete — {cont.frete.origem}</span><span>{cont.frete.valor === null ? 'a combinar' : brl(cont.frete.valor)}</span></div>}
+                <div className="flex justify-between border-t pt-1 text-base font-bold text-gray-900"><span>Total</span><span>{brl(cont.total)}</span></div>
+              </div>
             </div>
           )}
 
@@ -155,7 +176,7 @@ export function AprovacaoRapida({ caso }: { caso: any }) {
             <Button className="gap-2 bg-green-600 hover:bg-green-700" disabled={cont ? (isLoading || aprovar.isPending) : (!escolhida || !!escolhida.erro || aprovar.isPending)}
               onClick={() => aprovar.mutate()}>
               {aprovar.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
-              Aprovar {cont ? (cont.excedentes > 0 && !cont.semCobranca ? `• ${brl(cont.valorExtra)}` : '') : (escolhida && !semCobranca ? `• ${brl(escolhida.total)}` : '')}
+              Aprovar {cont ? (!cont.semCobranca && cont.total > 0 ? `• ${brl(cont.total)}` : '') : (escolhida && !semCobranca ? `• ${brl(escolhida.total)}` : '')}
             </Button>
           </div>
         </div>

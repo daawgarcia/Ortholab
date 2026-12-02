@@ -114,7 +114,14 @@ export async function orcamentoRoutes(fastify: FastifyInstance) {
     // Continuidade do tratamento já contratado: sem escolher pacote; cobra só séries além do contratado
     const continuidade = await continuidadeDoCaso(fastify.prisma, caso)
     if (continuidade) {
-      return { continuidade: { ...continuidade, semCobranca: semCobrancaDentista(caso.dentist) }, opcoes: [] }
+      const semCob = semCobrancaDentista(caso.dentist)
+      const retira = String(entrega || '').toUpperCase() === 'RETIRA'
+      // cada envio paga o frete (ou a dentista retira no laboratório)
+      const frete = semCob ? null : retira
+        ? { valor: 0, uf: null, cidade: null, origem: 'Retira no laboratório' }
+        : await calcularFrete(fastify.prisma, caso.dentist)
+      const total = Number(((semCob ? 0 : continuidade.valorExtra) + (frete?.valor || 0)).toFixed(2))
+      return { continuidade: { ...continuidade, semCobranca: semCob, frete, entrega: retira ? 'RETIRA' : 'ENTREGA', total }, opcoes: [] }
     }
     if (semCobrancaDentista(caso.dentist)) {
       return {

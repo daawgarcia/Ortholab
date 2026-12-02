@@ -18,7 +18,7 @@ import psycopg2
 SERVICOS = [
     {"name": "EA Unidade", "type": "UNIDADE", "description": "R$ 95,00 por alinhador (quantidade definida pelo planejamento 3D). Checagem Virtual 3D inclusa*",
      "prices": {"CASH": 95}},  # sem desconto progressivo
-    {"name": "EA MID", "type": "MID", "description": "Até 40 alinhadores • Refinamento de até 6 alinhadores por arcada • Checagem Virtual 3D inclusa*",
+    {"name": "EA MID", "type": "MID", "description": "Até 52 alinhadores • Checagem Virtual 3D inclusa*",
      "prices": {"CASH": 3800, "INSTALLMENT_6": 718, "INSTALLMENT_12": 384,
                 "CASH:D10": 3420, "INSTALLMENT_6:D10": 646, "INSTALLMENT_12:D10": 346,
                 "CASH:D15": 3230, "INSTALLMENT_6:D15": 611, "INSTALLMENT_12:D15": 327}},
