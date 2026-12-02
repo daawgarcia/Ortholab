@@ -7,6 +7,7 @@ import { Role, CaseStatus, UserStatus, EntryType } from '@prisma/client'
 import { paisesDoUsuario, whereDentistaPais, dentistaNoEscopo } from '../acesso/escopo'
 import { EventMailer } from '../mailer/event-mailer'
 import { createEntry } from '../entries/entry.routes'
+import { saldoSeries } from '../saldo/saldo-series'
 
 function extractStorageKey(url: string) {
   if (!url) return null
@@ -651,6 +652,17 @@ export async function patientRoutes(fastify: FastifyInstance) {
       }
     }
     return reply.status(400).send({ error: 'No file provided' })
+  })
+
+  // Saldo de séries do tratamento contratado (só equipe)
+  fastify.get('/:id/saldo-series', { preHandler: authenticate }, async (request, reply) => {
+    const { id } = request.params as { id: string }
+    const user = request.user as JwtPayload
+    if (user.role === Role.DENTIST) return reply.status(403).send({ error: 'Acesso negado' })
+    const patient = await getAccessiblePatient(id, user)
+    if (!patient) return reply.status(404).send({ error: 'Paciente não encontrado' })
+    if (patient === 'FORBIDDEN') return reply.status(403).send({ error: 'Acesso negado' })
+    return { saldo: await saldoSeries(fastify.prisma, id) }
   })
 
   fastify.get('/:id/work-files', { preHandler: authenticate }, async (request) => {
