@@ -5,6 +5,7 @@ import { authenticate, JwtPayload } from '../../plugins/auth'
 import { Role } from '@prisma/client'
 import { EventMailer } from '../mailer/event-mailer'
 import { calcularOrcamento, bloqueioPacote } from '../orcamento/orcamento'
+import { continuidadeDoCaso } from '../saldo/saldo-series'
 import { applyCouponDiscount, getAllowedInstallmentOptions, getChargeAmountForCase, isAlignerService, normalizeInstallmentOption, serviceMatchesProductType } from '../services/pricing.utils'
 
 const WORKFLOW_STAGES = [
@@ -476,7 +477,21 @@ export async function workflowEventRoutes(fastify: FastifyInstance) {
     let currentCase: any = caseData
     const lastStage = caseData.workflowEvents[0]?.stage || 5
     const billingPayload = request.body as any
-    if (Object.keys(billingPayload || {}).length > 0) {
+    // Continuidade: paciente com tratamento contratado — não escolhe pacote nem paga de novo;
+    // só as séries além do contratado (Unidade/MID) viram cobrança
+    const continuidade = await continuidadeDoCaso(fastify.prisma, caseData as any)
+    if (continuidade) {
+      const cobraExtra = continuidade.valorExtra > 0 && !semCobrancaDentista(caseData.dentist)
+      await fastify.prisma.case.update({
+        where: { id: caseId },
+        data: { billingType: 'CONTINUIDADE', installmentOption: '1x', freightAmount: null, faturamentoPendente: cobraExtra, faturamentoDesde: cobraExtra ? new Date() : null },
+      })
+      if (cobraExtra) await syncDentistInvoice({ ...caseData, billingType: `Séries extras (${continuidade.excedentes})` }, continuidade.valorExtra)
+      await fastify.prisma.caseActivity.create({ data: { caseId, userId: user.id, action: 'CONTINUIDADE',
+        description: `Continuidade do ${continuidade.pacote} (caso #${continuidade.contratoCaso}): ${continuidade.esteEnvio} séries neste envio`
+          + (continuidade.contratadas != null ? `, ${continuidade.produzidas} de ${continuidade.contratadas} já produzidas` : ', pacote ilimitado')
+          + (cobraExtra ? `; ${continuidade.excedentes} série(s) além do contratado cobradas (R$ ${continuidade.valorExtra.toFixed(2)})` : '; sem nova cobrança') } })
+    } else if (Object.keys(billingPayload || {}).length > 0) {
       try {
         const billingResult = await persistBilling(caseData, billingPayload, (request.user as any)?.id)
         currentCase = billingResult.updated
@@ -499,7 +514,9 @@ export async function workflowEventRoutes(fastify: FastifyInstance) {
       }))
     }
 
-    operations.push(fastify.prisma.case.update({ where: { id: caseId }, data: { status: 'PRINTING_3D' as any } }))
+    operations.push(fastify.prisma.case.update({ where: { id: caseId }, data: continuidade
+      ? { status: 'PRINTING_3D' as any, faturamentoPendente: continuidade.valorExtra > 0 && !semCobrancaDentista(caseData.dentist) }
+      : { status: 'PRINTING_3D' as any } }))
     operations.push(fastify.prisma.caseActivity.create({
       data: {
         caseId,

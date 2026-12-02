@@ -8,6 +8,7 @@ import {
 import { getPricingContext } from '../financial/pricing-context'
 import { calcularFrete, siglaUF } from './frete'
 import { normalizarPais } from '../acesso/escopo'
+import { continuidadeDoCaso } from '../saldo/saldo-series'
 
 /** Dentista de fora do Brasil: só escolhe o pacote; o faturamento é interno, para o laboratório do país. */
 export function semCobrancaDentista(dentist: any) {
@@ -110,6 +111,11 @@ export async function orcamentoRoutes(fastify: FastifyInstance) {
     })
     const ordem: Record<string, number> = { UNIDADE: 1, MID: 2, FULL: 3 }
     servicos.sort((a, b) => (ordem[a.type] || 9) - (ordem[b.type] || 9))
+    // Continuidade do tratamento já contratado: sem escolher pacote; cobra só séries além do contratado
+    const continuidade = await continuidadeDoCaso(fastify.prisma, caso)
+    if (continuidade) {
+      return { continuidade: { ...continuidade, semCobranca: semCobrancaDentista(caso.dentist) }, opcoes: [] }
+    }
     if (semCobrancaDentista(caso.dentist)) {
       return {
         semCobranca: true,

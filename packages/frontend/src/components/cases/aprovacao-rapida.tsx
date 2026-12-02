@@ -28,12 +28,13 @@ export function AprovacaoRapida({ caso }: { caso: any }) {
     enabled: aberto,
   })
   const opcoes: any[] = data?.opcoes || []
+  const cont = data?.continuidade || null
   const escolhida = opcoes.find(o => o.servico.id === serviceId && !o.bloqueado) || null
   // fora do Brasil: só escolhe o pacote (sem valores, parcelas ou frete — o laboratório do país acerta direto)
   const semCobranca = !!data?.semCobranca
 
   const aprovar = useMutation({
-    mutationFn: () => api.post(`/workflow/case/${caso.id}/approve`, {
+    mutationFn: () => api.post(`/workflow/case/${caso.id}/approve`, cont ? { continuidade: true } : {
       serviceId, ...(semCobranca ? {} : { installmentOption: escolhida?.parcelas || parcelas, deliveryMethod: entrega }),
     }),
     onSuccess: () => {
@@ -62,6 +63,24 @@ export function AprovacaoRapida({ caso }: { caso: any }) {
         <div className="border-t p-4 space-y-4">
           <ChecagemCard checagem={caso.checagem} aguardandoDesde={enviadoEm} planejamentoLab={caso.planejamentoLab} caseId={caso.id} dentistId={caso.dentistId} />
 
+          {cont && (
+            <div className="rounded-lg bg-emerald-50 p-4 ring-1 ring-emerald-200 text-sm space-y-1">
+              <p className="font-semibold text-emerald-900">Continuidade do tratamento — sem nova cobrança</p>
+              <p className="text-emerald-900/80">
+                {String(cont.pacote).replace(/^EA /, '')} contratado no caso #{cont.contratoCaso}. Este envio: <strong>{cont.esteEnvio} séries</strong>.
+                {cont.contratadas != null
+                  ? <> Já produzidas: {cont.produzidas} de {cont.contratadas} séries.</>
+                  : <> Pacote com alinhadores ilimitados.</>}
+              </p>
+              {cont.excedentes > 0 && !cont.semCobranca && (
+                <p className="rounded-md bg-white px-3 py-2 text-rose-700 ring-1 ring-rose-200">
+                  {cont.excedentes} série(s) deste envio passam do contratado e serão cobradas: <strong>{brl(cont.valorExtra)}</strong> ({brl(cont.precoSerie)} por série, 2 alinhadores cada).
+                </p>
+              )}
+            </div>
+          )}
+
+          {!cont && (<>
           <div>
             <p className="mb-2 text-sm font-medium text-gray-700">1. Escolha o pacote</p>
             {isLoading && <Loader2 className="w-5 h-5 animate-spin text-gray-400" />}
@@ -129,12 +148,14 @@ export function AprovacaoRapida({ caso }: { caso: any }) {
             </div>
           )}
 
+          </>)}
+
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Link to={`/patients/${caso.patientId}`} className="text-sm text-primary hover:underline">Ver caso completo</Link>
-            <Button className="gap-2 bg-green-600 hover:bg-green-700" disabled={!escolhida || !!escolhida.erro || aprovar.isPending}
+            <Button className="gap-2 bg-green-600 hover:bg-green-700" disabled={cont ? (isLoading || aprovar.isPending) : (!escolhida || !!escolhida.erro || aprovar.isPending)}
               onClick={() => aprovar.mutate()}>
               {aprovar.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
-              Aprovar {escolhida && !semCobranca ? `• ${brl(escolhida.total)}` : ''}
+              Aprovar {cont ? (cont.excedentes > 0 && !cont.semCobranca ? `• ${brl(cont.valorExtra)}` : '') : (escolhida && !semCobranca ? `• ${brl(escolhida.total)}` : '')}
             </Button>
           </div>
         </div>
