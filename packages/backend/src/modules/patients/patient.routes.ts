@@ -654,11 +654,10 @@ export async function patientRoutes(fastify: FastifyInstance) {
     return reply.status(400).send({ error: 'No file provided' })
   })
 
-  // Saldo de séries do tratamento contratado (só equipe)
+  // Saldo de séries do tratamento contratado (equipe e a dentista dona do paciente)
   fastify.get('/:id/saldo-series', { preHandler: authenticate }, async (request, reply) => {
     const { id } = request.params as { id: string }
     const user = request.user as JwtPayload
-    if (user.role === Role.DENTIST) return reply.status(403).send({ error: 'Acesso negado' })
     const patient = await getAccessiblePatient(id, user)
     if (!patient) return reply.status(404).send({ error: 'Paciente não encontrado' })
     if (patient === 'FORBIDDEN') return reply.status(403).send({ error: 'Acesso negado' })

@@ -14,6 +14,7 @@ import { useDropzone } from 'react-dropzone'
 import { ChecagemCard } from '@/components/cases/checagem-card'
 import { PacotePerdidoCard } from '@/components/cases/pacote-perdido'
 import { rotuloCaso } from '@/lib/rotulo'
+import { SaldoSeriesSelo } from '@/components/cases/saldo-series'
 
 function DocUploader({ caseId, type, label, onDone }: any) {
   const [uploading, setUploading] = useState(false)
@@ -187,7 +188,8 @@ export default function CaseDetailPage() {
             <p className="text-sm text-muted-foreground mt-0.5">Caso nº {c.caseNumber} · criado em {formatDate(c.createdAt)}</p>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
+          <SaldoSeriesSelo patientId={c.patientId} />
           {canSubmit && (
             <Button onClick={() => submitMutation.mutate()} disabled={submitMutation.isPending} className="gap-2">
               {submitMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} Submeter Caso

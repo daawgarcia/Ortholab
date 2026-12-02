@@ -14,6 +14,7 @@ import { toast } from '@/hooks/use-toast'
 import { StatusBadge } from '@/components/status-badge'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { caixaFmt } from '@/lib/rotulo'
+import { SaldoSeriesSelo } from '@/components/cases/saldo-series'
 
 function isVideoFile(filename: string) {
   return /\.(mp4|webm|mov)$/i.test(filename)
@@ -41,34 +42,6 @@ const WORKFLOW_STAGES = [
   { n: 8, label: 'Recorte acabamento' },
   { n: 9, label: 'Postagem dos alinhadores' },
 ]
-
-/** Selo pequeno (equipe): séries produzidas x contratadas no pacote do paciente; vermelho quando passa do contratado. */
-function SaldoSeriesSelo({ patientId }: { patientId: string }) {
-  const { data } = useQuery({
-    queryKey: ['saldo-series', patientId],
-    queryFn: () => api.get(`/patients/${patientId}/saldo-series`).then(r => r.data),
-  })
-  const s = data?.saldo
-  if (!s) return null
-  const nome = String(s.pacote || '').replace(/^EA /, '')
-  if (s.contratadas == null) {
-    return (
-      <div className="rounded-lg border bg-white px-3 py-1.5 text-right leading-tight" title={`Pacote do caso #${s.contratoCaso}`}>
-        <p className="text-[10px] uppercase tracking-wide text-gray-400">{nome} · ilimitado</p>
-        <p className="text-sm font-semibold text-gray-800 tabular-nums">{s.produzidas} séries produzidas{s.emAndamento ? ` (+${s.emAndamento} neste envio)` : ''}</p>
-      </div>
-    )
-  }
-  return (
-    <div className={`rounded-lg border px-3 py-1.5 text-right leading-tight ${s.excede ? 'border-rose-300 bg-rose-50' : 'bg-white'}`} title={`Pacote do caso #${s.contratoCaso}`}>
-      <p className={`text-[10px] uppercase tracking-wide ${s.excede ? 'text-rose-600' : 'text-gray-400'}`}>{nome} · séries</p>
-      <p className={`text-sm font-semibold tabular-nums ${s.excede ? 'text-rose-700' : 'text-gray-800'}`}>
-        {s.produzidas} de {s.contratadas} produzidas{s.emAndamento ? ` (+${s.emAndamento} neste envio)` : ''}
-      </p>
-      {s.excede && <p className="text-[11px] font-semibold text-rose-700">Passa {s.excedente} série(s) do contratado: cobrar novamente</p>}
-    </div>
-  )
-}
 
 function WorkflowTab({ cases, patientId }: { cases: any[]; patientId: string }) {
   const { user } = useAuthStore()
@@ -970,7 +943,7 @@ export default function PatientDetailPage() {
           <p className="text-sm text-gray-400">{patient.dentist?.name}{patient.dentist?.clinic ? ` · ${patient.dentist.clinic}` : ''}</p>
         </div>
         <div className="ml-auto flex items-center gap-3">
-          {user?.role !== 'DENTIST' ? <SaldoSeriesSelo patientId={id!} /> : null}
+          <SaldoSeriesSelo patientId={id!} />
           <Button size="sm" variant="outline" onClick={() => navigate(`/patients/${id}/edit`)}>Editar</Button>
         </div>
       </div>

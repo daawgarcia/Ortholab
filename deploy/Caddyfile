@@ -25,4 +25,7 @@
 		-Server
 	}
 	header /assets/* Cache-Control "public, max-age=31536000, immutable"
+	# a página em si nunca fica em cache: depois de cada atualização o navegador já pega a versão nova
+	@pagina not path /assets/* /api/* /uploads/*
+	header @pagina Cache-Control "no-cache"
 }
