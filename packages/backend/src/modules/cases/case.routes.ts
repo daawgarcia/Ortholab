@@ -4,6 +4,7 @@ import { CaseStatus, Role } from '@prisma/client'
 import { authenticate, requireRole, JwtPayload } from '../../plugins/auth'
 import { EventMailer } from '../mailer/event-mailer'
 import { whatsappService } from '../../services/whatsapp.service'
+import { registrarVisto } from '../patients/patient.routes'
 import { paisesDoUsuario, normalizarPais, whereDentistaPais, dentistaNoEscopo } from '../acesso/escopo'
 
 const createCaseSchema = z.object({
@@ -104,6 +105,7 @@ export async function caseRoutes(fastify: FastifyInstance) {
       return reply.status(403).send({ error: 'Acesso negado' })
     }
 
+    if (caseData.patientId) registrarVisto(fastify.prisma, user.id, caseData.patientId)
     return { case: caseData }
   })
 

@@ -72,6 +72,17 @@ function buildPatientSelect(includeImportantNotes: boolean, includeLatestCase = 
   }
 }
 
+
+// guarda que o usuário abriu o paciente (não atrapalha a resposta se falhar)
+export function registrarVisto(prisma: any, userId: string, patientId: string) {
+  const agora = new Date()
+  prisma.pacienteVisto.upsert({
+    where: { userId_patientId: { userId, patientId } },
+    update: { vistoEm: agora },
+    create: { userId, patientId, vistoEm: agora },
+  }).catch(() => {})
+}
+
 export async function patientRoutes(fastify: FastifyInstance) {
   const mailer = new EventMailer(fastify)
 
@@ -146,6 +157,31 @@ export async function patientRoutes(fastify: FastifyInstance) {
     return { patients, total }
   })
 
+  // Tela inicial: os 5 últimos pacientes que este usuário abriu
+  fastify.get('/vistos-recentes', { preHandler: authenticate }, async (request) => {
+    const user = request.user as JwtPayload
+    const vistos = await fastify.prisma.pacienteVisto.findMany({
+      where: { userId: user.id }, orderBy: { vistoEm: 'desc' }, take: 12,
+    })
+    const ids = vistos.map(v => v.patientId)
+    const pacientes = await fastify.prisma.patient.findMany({
+      where: { id: { in: ids }, ...(user.role === Role.DENTIST ? { dentistId: user.id } : {}) },
+      select: {
+        id: true, name: true, boxNumber: true,
+        dentist: { select: { name: true, clinic: true } },
+        cases: {
+          orderBy: { createdAt: 'desc' }, take: 1,
+          select: { id: true, status: true, productType: true, service: { select: { name: true } }, workflowEvents: { orderBy: { stage: 'desc' }, take: 1 } },
+        },
+      },
+    })
+    const porId = new Map(pacientes.map(p => [p.id, p]))
+    return {
+      pacientes: vistos.map(v => porId.get(v.patientId) && { ...porId.get(v.patientId)!, vistoEm: v.vistoEm })
+        .filter(Boolean).slice(0, 5),
+    }
+  })
+
   fastify.get('/:id', { preHandler: authenticate }, async (request, reply) => {
     const user = request.user as JwtPayload
     const { id } = request.params as { id: string }
@@ -172,6 +208,7 @@ export async function patientRoutes(fastify: FastifyInstance) {
 
     if (!patient) return reply.status(404).send({ error: 'Paciente não encontrado' })
 
+    registrarVisto(fastify.prisma, user.id, id)
     return patient
   })
 

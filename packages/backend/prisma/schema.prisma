@@ -867,3 +867,13 @@ model SyncHash {
 
   @@id([tabela, chave])
 }
+
+// "Últimos pacientes que você abriu" (tela inicial): um registro por usuário e paciente
+model PacienteVisto {
+  userId    String
+  patientId String
+  vistoEm   DateTime @default(now())
+
+  @@id([userId, patientId])
+  @@index([userId, vistoEm])
+}

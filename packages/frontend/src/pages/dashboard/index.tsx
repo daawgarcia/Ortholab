@@ -85,7 +85,13 @@ export default function DashboardPage() {
     enabled: user?.role === 'DENTIST',
   })
   const aguardando: any[] = aguardandoData?.cases || []
-  const recentCases = cases.slice(0, 5)
+  // "Últimos pacientes que você abriu" — cada pessoa vê os seus
+  const { data: vistosData } = useQuery({
+    queryKey: ['pacientes-vistos-recentes'],
+    queryFn: () => api.get('/patients/vistos-recentes').then(r => r.data),
+    staleTime: 15000,
+  })
+  const recentes: any[] = vistosData?.pacientes || []
   const total = casesData?.total || 0
 
   const resolveCaseStatus = (item: any) => {
@@ -271,7 +277,7 @@ export default function DashboardPage() {
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between pb-3">
-          <CardTitle className="text-base">Pacientes Recentes</CardTitle>
+          <CardTitle className="text-base">Últimos pacientes que você abriu</CardTitle>
           <Link to="/patients">
             <Button variant="ghost" size="sm" className="text-primary gap-1">
               <TrendingUp className="w-4 h-4" /> Ver todos
@@ -280,10 +286,10 @@ export default function DashboardPage() {
         </CardHeader>
         <CardContent>
           <div className="divide-y">
-            {recentCases.length === 0 && (
+            {recentes.length === 0 && (
               <div className="py-10 text-center text-muted-foreground">
                 <FolderOpen className="w-10 h-10 mx-auto mb-3 opacity-30" />
-                <p className="text-sm">Nenhum paciente encontrado</p>
+                <p className="text-sm">Os pacientes que você abrir vão aparecer aqui</p>
                 {user?.role === 'DENTIST' && (
                   <Link to="/patients/new">
                     <Button size="sm" variant="outline" className="mt-3 gap-1"><Plus className="w-3 h-3" /> Criar primeiro paciente</Button>
@@ -291,28 +297,29 @@ export default function DashboardPage() {
                 )}
               </div>
             )}
-            {recentCases.map((c: any) => {
+            {recentes.map((p: any) => {
+              const c = p.cases?.[0] || {}
               const treatmentLabel = c.productType
                 ? (PRODUCT_TYPE_LABELS[c.productType] || c.service?.name)
                 : c.service?.name
               return (
-                <Link key={c.id} to={`/patients/${c.patientId}`} className="flex items-center gap-4 py-3.5 hover:bg-gray-50 -mx-2 px-2 rounded-lg transition-colors">
+                <Link key={p.id} to={`/patients/${p.id}`} className="flex items-center gap-4 py-3.5 hover:bg-gray-50 -mx-2 px-2 rounded-lg transition-colors">
                   <div className="min-w-[64px] h-9 px-2 bg-primary/10 rounded-lg flex flex-col items-center justify-center text-primary shrink-0" title="Número da caixa">
                     <span className="text-[9px] uppercase tracking-wide opacity-70 leading-none">Caixa</span>
-                    <span className="font-mono font-bold text-xs leading-tight">{c.patient?.boxNumber || '—'}</span>
+                    <span className="font-mono font-bold text-xs leading-tight">{p.boxNumber || '—'}</span>
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <p className="font-medium text-sm truncate">{c.patientName}</p>
+                      <p className="font-medium text-sm truncate">{p.name}</p>
                       {treatmentLabel && (
                         <span className="inline-flex items-center rounded-full bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 text-[11px] font-medium shrink-0">
                           {treatmentLabel}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-muted-foreground">{c.dentist?.clinic || c.dentist?.name} · {formatDate(c.createdAt)}</p>
+                    <p className="text-xs text-muted-foreground">{p.dentist?.clinic || p.dentist?.name} · aberto {formatDate(p.vistoEm)}</p>
                   </div>
-                  <StatusBadge status={resolveCaseStatus(c)} />
+                  {c.status && <StatusBadge status={resolveCaseStatus(c)} />}
                 </Link>
               )
             })}
