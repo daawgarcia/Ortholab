@@ -16,6 +16,16 @@ export function SaldoSeriesSelo({ patientId }: { patientId?: string | null }) {
   })
   const s = data?.saldo
   if (!s) return null
+  if (s.semPacote) {
+    // casos antigos do Ortholab 1 sem pacote registrado: só a equipe vê o total produzido
+    if (dentista) return null
+    return (
+      <div className="rounded-lg border bg-white px-3 py-1.5 text-right leading-tight">
+        <p className="text-[10px] uppercase tracking-wide text-gray-400">Sem pacote registrado</p>
+        <p className="text-sm font-semibold text-gray-800 tabular-nums">{s.produzidas} séries produzidas{s.emAndamento ? ` (+${s.emAndamento} neste envio)` : ''}</p>
+      </div>
+    )
+  }
   const nome = String(s.pacote || '').replace(/^EA /, '')
   const andamento = s.emAndamento ? ` (+${s.emAndamento} neste envio)` : ''
   if (s.contratadas == null) {

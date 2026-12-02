@@ -10,6 +10,19 @@ const EM_ANDAMENTO = ['IN_PLANNING', 'IN_MOVEMENT', 'LAB_APPROVAL', 'WAITING_APP
 
 const series = (lab: any) => (lab ? Number(lab.seriesSuperior || 0) + Number(lab.seriesInferior || 0) : 0)
 
+type Pacote = { tipo: 'UNIDADE' | 'MID' | 'FULL'; nome: string }
+const NOMES: Record<string, string> = { UNIDADE: 'EA Unidade', MID: 'EA MID', FULL: 'EA FULL' }
+/** Pacote do caso: o do Ortholab 2 (serviço) ou, nos casos vindos do Ortholab 1, o tipo de faturamento (unit/MID/FULL). */
+function pacoteDoCaso(c: { service?: { name: string; type: string } | null; billingType?: string | null }): Pacote | null {
+  const t = String(c.service?.type || '').toUpperCase()
+  if (['UNIDADE', 'MID', 'FULL'].includes(t)) return { tipo: t as Pacote['tipo'], nome: c.service!.name }
+  const b = String(c.billingType || '').trim().toUpperCase()
+  const tipo = b === 'UNIT' || b === 'UNIDADE' ? 'UNIDADE' : b === 'MID' ? 'MID' : b === 'FULL' ? 'FULL' : null
+  return tipo ? { tipo, nome: NOMES[tipo] } : null
+}
+const SELECT = { id: true, caseNumber: true, status: true, createdAt: true, approvedAt: true, planejamentoLab: true, checagem: true, billingType: true,
+  service: { select: { name: true, type: true } } } as const
+
 /**
  * Saldo de séries do tratamento contratado do paciente.
  * Contrato = último caso aprovado com pacote Unidade/MID/FULL. Contratadas: Unidade = tratamento estimado
@@ -20,12 +33,18 @@ export async function saldoSeries(prisma: PrismaClient, patientId: string) {
   const casos = await prisma.case.findMany({
     where: { patientId },
     orderBy: { createdAt: 'asc' },
-    select: { id: true, caseNumber: true, status: true, createdAt: true, approvedAt: true, planejamentoLab: true, checagem: true,
-      service: { select: { name: true, type: true } } },
+    select: SELECT,
   })
-  const contrato = [...casos].reverse().find(c => c.approvedAt && ['UNIDADE', 'MID', 'FULL'].includes(String(c.service?.type)))
-  if (!contrato) return null
-  const tipo = String(contrato.service!.type) as 'UNIDADE' | 'MID' | 'FULL'
+  const contrato = [...casos].reverse().find(c => c.approvedAt && pacoteDoCaso(c))
+  if (!contrato) {
+    // sem pacote registrado (casos antigos do Ortholab 1): mostra só o total de séries produzidas
+    const produzidas = casos.filter(c => PRODUZIDO.includes(c.status as any)).reduce((n, c) => n + series(c.planejamentoLab), 0)
+    const emAndamento = casos.filter(c => EM_ANDAMENTO.includes(c.status as any)).reduce((n, c) => n + series(c.planejamentoLab), 0)
+    if (!produzidas && !emAndamento) return null
+    return { pacote: null, tipo: null, contratoCaso: null, contratadas: null, produzidas, emAndamento, saldo: null, excede: false, excedente: 0, semPacote: true }
+  }
+  const pac = pacoteDoCaso(contrato)!
+  const tipo = pac.tipo
   let contratadas: number | null = null
   if (tipo === 'MID') contratadas = MID_SERIES_CONTRATADAS
   if (tipo === 'UNIDADE') {
@@ -37,7 +56,7 @@ export async function saldoSeries(prisma: PrismaClient, patientId: string) {
   const emAndamento = desde.filter(c => EM_ANDAMENTO.includes(c.status as any)).reduce((n, c) => n + series(c.planejamentoLab), 0)
   const excede = contratadas != null && produzidas + emAndamento > contratadas
   return {
-    pacote: contrato.service!.name, tipo, contratoCaso: contrato.caseNumber,
+    pacote: pac.nome, tipo, contratoCaso: contrato.caseNumber, semPacote: false,
     contratadas, produzidas, emAndamento,
     saldo: contratadas != null ? Math.max(0, contratadas - produzidas) : null,
     excede, excedente: excede ? produzidas + emAndamento - (contratadas as number) : 0,
@@ -54,12 +73,12 @@ export async function continuidadeDoCaso(prisma: PrismaClient, caso: { id: strin
   const casos = await prisma.case.findMany({
     where: { patientId: caso.patientId, id: { not: caso.id }, createdAt: { lt: caso.createdAt } },
     orderBy: { createdAt: 'asc' },
-    select: { id: true, caseNumber: true, status: true, createdAt: true, approvedAt: true, planejamentoLab: true, checagem: true,
-      service: { select: { name: true, type: true } } },
+    select: SELECT,
   })
-  const contrato = [...casos].reverse().find(c => c.approvedAt && ['UNIDADE', 'MID', 'FULL'].includes(String(c.service?.type)))
+  const contrato = [...casos].reverse().find(c => c.approvedAt && pacoteDoCaso(c))
   if (!contrato) return null
-  const tipo = String(contrato.service!.type) as 'UNIDADE' | 'MID' | 'FULL'
+  const pac = pacoteDoCaso(contrato)!
+  const tipo = pac.tipo
   let contratadas: number | null = null
   if (tipo === 'MID') contratadas = MID_SERIES_CONTRATADAS
   if (tipo === 'UNIDADE') {
@@ -77,7 +96,7 @@ export async function continuidadeDoCaso(prisma: PrismaClient, caso: { id: strin
   const precoAlinhador = Number(unidade?.prices.find((p: any) => !p.groupId || p.groupId === 'CASH')?.price || 95)
   const precoSerie = precoAlinhador * 2
   return {
-    pacote: contrato.service!.name, tipo, contratoCaso: contrato.caseNumber,
+    pacote: pac.nome, tipo, contratoCaso: contrato.caseNumber,
     contratadas, produzidas, esteEnvio,
     saldoAntes: contratadas != null ? Math.max(0, contratadas - produzidas) : null,
     excedentes, precoSerie, valorExtra: Number((excedentes * precoSerie).toFixed(2)),
