@@ -103,7 +103,7 @@ function WorkflowList({
             return (
               <div key={c.id} className={`px-5 py-3 flex items-center gap-4 ${regra ? CLASSE_TOM[regra.tom] : ''}`}>
                 <button
-                  onClick={() => navigate(`/cases/${c.id}`)}
+                  onClick={() => navigate(c.patientId ? `/patients/${c.patientId}` : `/cases/${c.id}`)}
                   className="text-sm text-primary font-medium hover:underline flex-1 text-left"
                 >
                   {label}
@@ -164,7 +164,7 @@ function ShipRow({ c, onShipped }: { c: any; onShipped: () => void }) {
     <div className="divide-y">
       <div className="px-5 py-3 flex items-center gap-4">
         <button
-          onClick={() => navigate(`/cases/${c.id}`)}
+          onClick={() => navigate(c.patientId ? `/patients/${c.patientId}` : `/cases/${c.id}`)}
           className="text-sm text-primary font-medium hover:underline flex-1 text-left"
         >
           {label}

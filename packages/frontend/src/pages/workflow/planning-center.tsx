@@ -153,7 +153,7 @@ export default function PlanningCenterPage() {
                   const dias = col.key === 'WAITING_APPROVAL' ? regra.diasCorridos : regra.diasUteis
                   return (
                     <li key={c.id} className={`group relative hover:brightness-[0.98] ${CLASSE_TOM[regra.tom] || 'hover:bg-gray-50'}`}>
-                      <button onClick={() => navigate(`/cases/${c.id}`)} className="w-full text-left px-3 py-2">
+                      <button onClick={() => navigate(c.patientId ? `/patients/${c.patientId}` : `/cases/${c.id}`)} className="w-full text-left px-3 py-2">
                         <div className="flex items-center gap-2">
                           <p className="text-[13px] font-medium text-gray-900 truncate" title={c.patientName}>{c.patientName}</p>
                           <span className={`ml-auto shrink-0 rounded px-1.5 py-px text-[11px] tabular-nums ${SELO_TOM[regra.tom]}`}
