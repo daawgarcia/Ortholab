@@ -105,7 +105,7 @@ export function ChecagemCard({ checagem, aguardandoDesde, planejamentoLab, caseI
           )}
           {planejamentoLab && (
             <p className="mt-3 rounded-md bg-white/70 px-3 py-2 text-xs text-gray-700 ring-1 ring-gray-200">
-              <strong>Produção definida pelo laboratório:</strong> {planejamentoLab.seriesSuperior} séries superiores, {planejamentoLab.seriesInferior} inferiores
+              <strong>Produção definida pelo laboratório:</strong> {planejamentoLab.seriesSuperior} alinhadores superiores, {planejamentoLab.seriesInferior} inferiores
               {Number(planejamentoLab.guias) > 0 ? ` e ${planejamentoLab.guias} guia(s) de attachment` : ', sem guia de attachment'}
             </p>
           )}

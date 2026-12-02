@@ -306,15 +306,15 @@ function WorkflowTab({ cases, patientId }: { cases: any[]; patientId: string }) 
                           <div className="rounded-md bg-white p-2 ring-1 ring-gray-200">
                             <p className="mb-1 text-xs font-medium text-gray-700">Antes de enviar para aprovação, informe:</p>
                             <div className="grid grid-cols-3 gap-2">
-                              {[['sup', 'Séries sup.'], ['inf', 'Séries inf.'], ['guias', 'Guias attach.']].map(([k, l]) => (
+                              {[['sup', 'Alinhadores sup.'], ['inf', 'Alinhadores inf.'], ['guias', 'Guias attach.']].map(([k, l]) => (
                                 <label key={k} className="text-[11px] text-gray-500">{l}
                                   <input value={(lab as any)[k]} inputMode="numeric" onChange={e => setLab({ ...lab, [k]: e.target.value.replace(/\D/g, '') })}
-                                    placeholder={k === 'sup' ? String(caseData?.checagem?.seriesFaseSuperior ?? '') : k === 'inf' ? String(caseData?.checagem?.seriesFaseInferior ?? '') : '0'}
+                                    placeholder={k === 'sup' ? (caseData?.checagem?.seriesFaseSuperior != null ? String(caseData.checagem.seriesFaseSuperior * 2) : '') : k === 'inf' ? (caseData?.checagem?.seriesFaseInferior != null ? String(caseData.checagem.seriesFaseInferior * 2) : '') : '0'}
                                     className="mt-0.5 h-8 w-full rounded border px-2 text-center text-sm" />
                                 </label>
                               ))}
                             </div>
-                            {caseData?.checagem?.seriesFaseSuperior != null && <p className="mt-1 text-[11px] text-gray-500">PDF do planejamento: {caseData.checagem.seriesFaseSuperior ?? 0} sup. / {caseData.checagem.seriesFaseInferior ?? 0} inf.</p>}
+                            {caseData?.checagem?.seriesFaseSuperior != null && <p className="mt-1 text-[11px] text-gray-500">PDF do planejamento: {caseData.checagem.seriesFaseSuperior ?? 0} séries sup. / {caseData.checagem.seriesFaseInferior ?? 0} inf. = {Number(caseData.checagem.seriesFaseSuperior ?? 0) * 2} / {Number(caseData.checagem.seriesFaseInferior ?? 0) * 2} alinhadores</p>}
                           </div>
                         )}
                         <textarea value={notes} onChange={e => setNotes(e.target.value)} className="w-full border rounded text-xs px-3 py-2 resize-none" rows={2} placeholder="Observações (opcional)" />

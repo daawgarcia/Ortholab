@@ -340,17 +340,19 @@ export async function workflowEventRoutes(fastify: FastifyInstance) {
 
     const updateData: any = { status: newStatus as any }
     let avisoSeries: string | null = null
-    // Envio para aprovação: o laboratório informa as séries e as guias de attachment
+    // Envio para aprovação: o laboratório informa os ALINHADORES de cada arcada e as guias de attachment
+    // (os campos seguem com o nome seriesSuperior/seriesInferior por compatibilidade)
     if (nextStage === 4) {
       const sup = Number(body.seriesSuperior), inf = Number(body.seriesInferior), guias = Number(body.guias ?? 0)
       if (![sup, inf, guias].every((n) => Number.isInteger(n) && n >= 0) || sup + inf === 0) {
-        return reply.status(400).send({ error: 'Informe o número de séries superiores e inferiores e a quantidade de guias de attachment' })
+        return reply.status(400).send({ error: 'Informe a quantidade de alinhadores superiores e inferiores e de guias de attachment' })
       }
       updateData.planejamentoLab = { seriesSuperior: sup, seriesInferior: inf, guias, preenchidoPor: user.id, em: new Date().toISOString() }
       const pdf: any = caseData.checagem
       if (pdf && (pdf.seriesFaseSuperior != null || pdf.seriesFaseInferior != null)
-        && (Number(pdf.seriesFaseSuperior || 0) !== sup || Number(pdf.seriesFaseInferior || 0) !== inf)) {
-        avisoSeries = `Atenção: o PDF do planejamento indica ${pdf.seriesFaseSuperior ?? 0} superiores e ${pdf.seriesFaseInferior ?? 0} inferiores`
+        && (Number(pdf.seriesFaseSuperior || 0) * 2 !== sup || Number(pdf.seriesFaseInferior || 0) * 2 !== inf)) {
+        // PDF em séries; 1 série = 2 alinhadores
+        avisoSeries = `Atenção: o PDF do planejamento indica ${pdf.seriesFaseSuperior ?? 0} séries superiores e ${pdf.seriesFaseInferior ?? 0} inferiores (${Number(pdf.seriesFaseSuperior || 0) * 2} e ${Number(pdf.seriesFaseInferior || 0) * 2} alinhadores)`
       }
     }
     if (nextStage === 1 && !caseData.totvsOrderId) {
@@ -495,13 +497,13 @@ export async function workflowEventRoutes(fastify: FastifyInstance) {
         data: { billingType: 'CONTINUIDADE', installmentOption: '1x', deliveryMethod: retira ? 'RETIRA' : 'ENTREGA', freightAmount: semCob ? null : frete,
           faturamentoPendente: cobraContinuidade, faturamentoDesde: cobraContinuidade ? new Date() : null },
       })
-      const desc = [extra > 0 ? `Séries extras (${continuidade.excedentes})` : '', frete > 0 ? 'Frete' : ''].filter(Boolean).join(' + ')
+      const desc = [extra > 0 ? `Alinhadores extras (${continuidade.excedentes})` : '', frete > 0 ? 'Frete' : ''].filter(Boolean).join(' + ')
       if (cobraContinuidade) await syncDentistInvoice({ ...caseData, billingType: `Continuidade: ${desc}` }, total)
       const cobraExtra = extra > 0
       await fastify.prisma.caseActivity.create({ data: { caseId, userId: user.id, action: 'CONTINUIDADE',
-        description: `Continuidade do ${continuidade.pacote} (caso #${continuidade.contratoCaso}): ${continuidade.esteEnvio} séries neste envio`
-          + (continuidade.contratadas != null ? `, ${continuidade.produzidas} de ${continuidade.contratadas} já produzidas` : ', pacote ilimitado')
-          + (cobraExtra ? `; ${continuidade.excedentes} série(s) além do contratado cobradas (R$ ${continuidade.valorExtra.toFixed(2)})` : '; sem cobrança de séries')
+        description: `Continuidade do ${continuidade.pacote} (caso #${continuidade.contratoCaso}): ${continuidade.esteEnvio} alinhadores neste envio`
+          + (continuidade.contratadas != null ? `, ${continuidade.produzidas} de ${continuidade.contratadas} alinhadores já produzidos` : ', pacote ilimitado')
+          + (cobraExtra ? `; ${continuidade.excedentes} alinhador(es) além do contratado cobrados (R$ ${continuidade.valorExtra.toFixed(2)})` : '; sem cobrança de alinhadores')
           + (frete > 0 ? `; frete R$ ${frete.toFixed(2)}` : retira ? '; retira no laboratório' : '') } })
     } else if (Object.keys(billingPayload || {}).length > 0) {
       try {

@@ -1,13 +1,17 @@
 import { PrismaClient } from '@prisma/client'
 import { seriesEstimadasTratamento } from '../services/pricing.utils'
 
-/** MID: pacote de até 52 alinhadores = 26 séries (1 série = 2 alinhadores). */
-export const MID_SERIES_CONTRATADAS = 26
+/**
+ * Tudo aqui é contado em ALINHADORES (a equipe lança alinhadores por arcada; o PDF traz séries, × 2).
+ * MID: pacote de até 52 alinhadores.
+ */
+export const MID_ALINHADORES_CONTRATADOS = 52
 
 // a partir daqui o caso já foi para produção (as séries dele contam como produzidas)
 const PRODUZIDO = ['APPROVED', 'PRINTING_3D', 'LABORATORY', 'EXPEDITION', 'SHIPPED', 'COMPLETED']
 const EM_ANDAMENTO = ['IN_PLANNING', 'IN_MOVEMENT', 'LAB_APPROVAL', 'WAITING_APPROVAL', 'REVISION_REQUESTED', 'SUBMITTED']
 
+/** Alinhadores informados pela equipe no envio para aprovação (superiores + inferiores). */
 const series = (lab: any) => (lab ? Number(lab.seriesSuperior || 0) + Number(lab.seriesInferior || 0) : 0)
 
 type Pacote = { tipo: 'UNIDADE' | 'MID' | 'FULL'; nome: string }
@@ -54,11 +58,11 @@ export async function saldoSeries(prisma: PrismaClient, patientId: string) {
       contratadas: null, produzidas: produzidasU, emAndamento: andamentoU, saldo: null, excede: false, excedente: 0 }
   }
   let contratadas: number | null = null
-  if (tipo === 'MID') contratadas = MID_SERIES_CONTRATADAS
+  if (tipo === 'MID') contratadas = MID_ALINHADORES_CONTRATADOS
   if (tipo === 'UNIDADE') {
     // Ortholab 1: a Unidade era paga por fase, então o contratado é o que aquela fase produziu
     const est = contrato.legacyId ? null : seriesEstimadasTratamento(contrato.checagem)
-    contratadas = est ? est.total : series(contrato.planejamentoLab) || null
+    contratadas = est ? est.total * 2 : series(contrato.planejamentoLab) || null
   }
   const desde = casos.filter(c => c.createdAt >= contrato.createdAt)
   const produzidas = desde.filter(c => PRODUZIDO.includes(c.status as any)).reduce((n, c) => n + series(c.planejamentoLab), 0)
@@ -75,7 +79,7 @@ export async function saldoSeries(prisma: PrismaClient, patientId: string) {
 /**
  * Caso de CONTINUIDADE: o paciente já tem um tratamento contratado (Unidade/MID/FULL aprovado antes deste caso).
  * A dentista só aprova, sem escolher pacote nem pagar de novo; séries além do contratado (Unidade/MID)
- * são cobradas a R$ 95 por alinhador (2 alinhadores por série). FULL: ilimitado.
+ * são cobrados a R$ 95 por alinhador. FULL: ilimitado. Quantidades em alinhadores.
  */
 export async function continuidadeDoCaso(prisma: PrismaClient, caso: { id: string; patientId: string | null; createdAt: Date; serviceId?: string | null; planejamentoLab?: any; checagem?: any }) {
   if (!caso.patientId || caso.serviceId) return null
@@ -91,22 +95,22 @@ export async function continuidadeDoCaso(prisma: PrismaClient, caso: { id: strin
   // Unidade do Ortholab 1 era paga por fase: a próxima fase escolhe pacote normalmente
   if (tipo === 'UNIDADE' && contrato.legacyId) return null
   let contratadas: number | null = null
-  if (tipo === 'MID') contratadas = MID_SERIES_CONTRATADAS
+  if (tipo === 'MID') contratadas = MID_ALINHADORES_CONTRATADOS
   if (tipo === 'UNIDADE') {
     // Ortholab 1: a Unidade era paga por fase, então o contratado é o que aquela fase produziu
     const est = contrato.legacyId ? null : seriesEstimadasTratamento(contrato.checagem)
-    contratadas = est ? est.total : series(contrato.planejamentoLab) || null
+    contratadas = est ? est.total * 2 : series(contrato.planejamentoLab) || null
   }
   const produzidas = casos.filter(c => c.createdAt >= contrato.createdAt && PRODUZIDO.includes(c.status as any))
     .reduce((n, c) => n + series(c.planejamentoLab), 0)
   const esteEnvio = series(caso.planejamentoLab)
-    || Number(caso.checagem?.seriesFaseSuperior || 0) + Number(caso.checagem?.seriesFaseInferior || 0)
+    || (Number(caso.checagem?.seriesFaseSuperior || 0) + Number(caso.checagem?.seriesFaseInferior || 0)) * 2
   const excedentes = contratadas == null ? 0 : Math.min(esteEnvio, Math.max(0, produzidas + esteEnvio - contratadas))
   const unidade = excedentes > 0
     ? await prisma.service.findFirst({ where: { type: 'UNIDADE', active: true }, include: { prices: { orderBy: { validFrom: 'desc' } } }, orderBy: { createdAt: 'desc' } })
     : null
   const precoAlinhador = Number(unidade?.prices.find((p: any) => !p.groupId || p.groupId === 'CASH')?.price || 95)
-  const precoSerie = precoAlinhador * 2
+  const precoSerie = precoAlinhador // preço por ALINHADOR excedente (nome mantido por compatibilidade)
   return {
     pacote: pac.nome, tipo, contratoCaso: contrato.caseNumber,
     contratadas, produzidas, esteEnvio,

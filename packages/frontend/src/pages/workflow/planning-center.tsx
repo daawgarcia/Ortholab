@@ -43,7 +43,7 @@ export default function PlanningCenterPage() {
     if (isEquipe) setSidebarHidden(true)
   }, [isEquipe, setSidebarHidden])
 
-  // envio para aprovação: o laboratório informa séries e guias (conferidas com o PDF do planejamento)
+  // envio para aprovação: o laboratório informa ALINHADORES e guias (conferidos com o PDF: séries × 2)
   const [envio, setEnvio] = useState<any>(null)
   const advanceMutation = useMutation({
     mutationFn: ({ id, body }: { id: string; body?: any }) => api.post(`/workflow/case/${id}/advance`, body || {}),
@@ -172,7 +172,7 @@ export default function PlanningCenterPage() {
                       {isEquipe && (
                         <button
                           onClick={() => col.key === 'LAB_APPROVAL'
-                            ? setEnvio({ caso: c, sup: String(c.checagem?.seriesFaseSuperior ?? ''), inf: String(c.checagem?.seriesFaseInferior ?? ''), guias: '0' })
+                            ? setEnvio({ caso: c, sup: c.checagem?.seriesFaseSuperior != null ? String(c.checagem.seriesFaseSuperior * 2) : '', inf: c.checagem?.seriesFaseInferior != null ? String(c.checagem.seriesFaseInferior * 2) : '', guias: '0' })
                             : advanceMutation.mutate({ id: c.id })}
                           disabled={advanceMutation.isPending}
                           title="Avançar para a próxima etapa"
@@ -197,7 +197,7 @@ export default function PlanningCenterPage() {
               <p className="text-sm text-gray-500">{envio.caso.patientName}</p>
             </div>
             <div className="grid grid-cols-3 gap-3">
-              {[['sup', 'Séries superiores'], ['inf', 'Séries inferiores'], ['guias', 'Guias de attachment']].map(([k, l]) => (
+              {[['sup', 'Alinhadores superiores'], ['inf', 'Alinhadores inferiores'], ['guias', 'Guias de attachment']].map(([k, l]) => (
                 <label key={k} className="text-xs text-gray-600">
                   {l}
                   <input value={envio[k]} inputMode="numeric" onChange={e => setEnvio({ ...envio, [k]: e.target.value.replace(/\D/g, '') })}
@@ -206,9 +206,9 @@ export default function PlanningCenterPage() {
               ))}
             </div>
             {envio.caso.checagem && (envio.caso.checagem.seriesFaseSuperior != null || envio.caso.checagem.seriesFaseInferior != null) && (
-              (Number(envio.sup) !== Number(envio.caso.checagem.seriesFaseSuperior ?? 0) || Number(envio.inf) !== Number(envio.caso.checagem.seriesFaseInferior ?? 0))
-                ? <p className="rounded-md bg-amber-50 p-2 text-xs text-amber-800">O PDF do planejamento indica {envio.caso.checagem.seriesFaseSuperior ?? 0} superiores e {envio.caso.checagem.seriesFaseInferior ?? 0} inferiores. Confira antes de enviar.</p>
-                : <p className="rounded-md bg-emerald-50 p-2 text-xs text-emerald-800">Séries conferem com o PDF do planejamento.</p>
+              (Number(envio.sup) !== Number(envio.caso.checagem.seriesFaseSuperior ?? 0) * 2 || Number(envio.inf) !== Number(envio.caso.checagem.seriesFaseInferior ?? 0) * 2)
+                ? <p className="rounded-md bg-amber-50 p-2 text-xs text-amber-800">O PDF do planejamento indica {envio.caso.checagem.seriesFaseSuperior ?? 0} séries superiores e {envio.caso.checagem.seriesFaseInferior ?? 0} inferiores ({Number(envio.caso.checagem.seriesFaseSuperior ?? 0) * 2} e {Number(envio.caso.checagem.seriesFaseInferior ?? 0) * 2} alinhadores). Confira antes de enviar.</p>
+                : <p className="rounded-md bg-emerald-50 p-2 text-xs text-emerald-800">Alinhadores conferem com o PDF do planejamento.</p>
             )}
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setEnvio(null)}>Cancelar</Button>

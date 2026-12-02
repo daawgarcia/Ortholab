@@ -56,7 +56,8 @@ export async function getPricingContext(prisma: PrismaClient, c: CaseLike) {
   // 1 série = 2 alinhadores. Sem estimativa: o que o laboratório informou para a fase; por último, as séries da fase no PDF.
   const estimado = seriesEstimadasTratamento(c.checagem)
   const lab = c.planejamentoLab
-  const quantityLab = lab ? (Number(lab.seriesSuperior || 0) + Number(lab.seriesInferior || 0)) * ALINHADORES_POR_SERIE : 0
+  // a equipe informa ALINHADORES por arcada (12 + 12 = 24 alinhadores)
+  const quantityLab = lab ? Number(lab.seriesSuperior || 0) + Number(lab.seriesInferior || 0) : 0
   const quantity = estimado ? estimado.total * ALINHADORES_POR_SERIE : (quantityLab > 0 ? quantityLab : getAlignerQuantity(c.checagem))
   return { approvedBefore, quantity, checagemFee, seriesTratamento: estimado }
 }

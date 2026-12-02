@@ -57,8 +57,9 @@ export async function calcularOrcamento(
   let primeiroEnvio: { superior: number; inferior: number } | null = null
   if (servico.type === 'UNIDADE') {
     const lab = caso.planejamentoLab
-    const sup = Number(lab?.seriesSuperior ?? caso.checagem?.seriesFaseSuperior ?? 0)
-    const inf = Number(lab?.seriesInferior ?? caso.checagem?.seriesFaseInferior ?? 0)
+    // em alinhadores: o que a equipe informou ou, sem isso, as séries da fase no PDF × 2
+    const sup = Number(lab?.seriesSuperior ?? Number(caso.checagem?.seriesFaseSuperior ?? 0) * 2)
+    const inf = Number(lab?.seriesInferior ?? Number(caso.checagem?.seriesFaseInferior ?? 0) * 2)
     if (sup + inf > 0) primeiroEnvio = { superior: sup, inferior: inf }
   }
   return {

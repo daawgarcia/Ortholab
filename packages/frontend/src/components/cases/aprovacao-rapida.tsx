@@ -67,14 +67,14 @@ export function AprovacaoRapida({ caso }: { caso: any }) {
             <div className="rounded-lg bg-emerald-50 p-4 ring-1 ring-emerald-200 text-sm space-y-1">
               <p className="font-semibold text-emerald-900">Continuidade do tratamento — sem nova cobrança do pacote</p>
               <p className="text-emerald-900/80">
-                {String(cont.pacote).replace(/^EA /, '')} contratado no caso #{cont.contratoCaso}. Este envio: <strong>{cont.esteEnvio} séries</strong>.
+                {String(cont.pacote).replace(/^EA /, '')} contratado no caso #{cont.contratoCaso}. Este envio: <strong>{cont.esteEnvio} alinhadores</strong>.
                 {cont.contratadas != null
-                  ? <> Já produzidas: {cont.produzidas} de {cont.contratadas} séries.</>
+                  ? <> Já produzidos: {cont.produzidas} de {cont.contratadas} alinhadores.</>
                   : <> Pacote com alinhadores ilimitados.</>}
               </p>
               {cont.excedentes > 0 && !cont.semCobranca && (
                 <p className="rounded-md bg-white px-3 py-2 text-rose-700 ring-1 ring-rose-200">
-                  {cont.excedentes} série(s) deste envio passam do contratado e serão cobradas: <strong>{brl(cont.valorExtra)}</strong> ({brl(cont.precoSerie)} por série, 2 alinhadores cada).
+                  {cont.excedentes} alinhador(es) deste envio passam do contratado e serão cobrados: <strong>{brl(cont.valorExtra)}</strong> ({brl(cont.precoSerie)} por alinhador).
                 </p>
               )}
             </div>
@@ -94,7 +94,7 @@ export function AprovacaoRapida({ caso }: { caso: any }) {
                 </div>
               </div>
               <div className="rounded-lg bg-gray-50 p-3 text-sm space-y-1">
-                {cont.excedentes > 0 && <div className="flex justify-between"><span>Séries além do contratado ({cont.excedentes})</span><span>{brl(cont.valorExtra)}</span></div>}
+                {cont.excedentes > 0 && <div className="flex justify-between"><span>Alinhadores além do contratado ({cont.excedentes})</span><span>{brl(cont.valorExtra)}</span></div>}
                 {cont.frete && <div className="flex justify-between"><span>Frete — {cont.frete.origem}</span><span>{cont.frete.valor === null ? 'a combinar' : brl(cont.frete.valor)}</span></div>}
                 <div className="flex justify-between border-t pt-1 text-base font-bold text-gray-900"><span>Total</span><span>{brl(cont.total)}</span></div>
               </div>
@@ -122,7 +122,7 @@ export function AprovacaoRapida({ caso }: { caso: any }) {
                     : <>
                         <p className="text-lg font-bold text-primary">{brl(o.totalSemFrete)}</p>
                         {o.quantidade && <p className="text-[11px] text-gray-500">{o.quantidade} alinhadores{o.seriesTratamento ? ` (${o.seriesTratamento.total} séries estimadas)` : ''} × {brl(o.precoUnitario)}</p>}
-                        {o.primeiroEnvio && <p className="text-[11px] text-gray-700">Primeiro envio: {o.primeiroEnvio.superior} séries superiores e {o.primeiroEnvio.inferior} inferiores</p>}
+                        {o.primeiroEnvio && <p className="text-[11px] text-gray-700">Primeiro envio: {o.primeiroEnvio.superior} alinhadores superiores e {o.primeiroEnvio.inferior} inferiores</p>}
                         {o.servico.tipo === 'UNIDADE' && o.parcelas !== '1x' && <p className="text-[11px] text-emerald-700">{o.parcelas} sem juros</p>}
                         {o.descontoProgressivo > 0 && <p className="text-[11px] text-emerald-700">{o.casoNoMes}º caso do mês: -{o.descontoProgressivo}%</p>}
                       </>}

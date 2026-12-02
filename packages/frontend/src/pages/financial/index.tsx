@@ -42,7 +42,7 @@ function textoProtheus(c: any, valor: number | null) {
     `Cliente: ${c.dentist?.name || ''}${c.dentist?.totvsCode ? ` — código ${c.dentist.totvsCode}${c.dentist?.totvsLoja ? `/${c.dentist.totvsLoja}` : ''}` : ''}`,
     `CPF/CNPJ: ${doc || '—'}`,
     `Caso nº ${c.caseNumber}${c.patient?.boxNumber ? ` · caixa ${c.patient.boxNumber}` : ''} · paciente ${c.patientName}`,
-    `Produto: ${c.service?.name || '—'}${lab.seriesSuperior != null ? ` · séries sup ${lab.seriesSuperior} / inf ${lab.seriesInferior}${Number(lab.guias) > 0 ? ` · guias ${lab.guias}` : ''}` : ''}`,
+    `Produto: ${c.service?.name || '—'}${lab.seriesSuperior != null ? ` · alinhadores sup ${lab.seriesSuperior} / inf ${lab.seriesInferior}${Number(lab.guias) > 0 ? ` · guias ${lab.guias}` : ''}` : ''}`,
     `Valor: ${valor != null ? formatCurrency(valor) : '—'} · parcelas ${c.installmentOption || '—'}${c.discountCoupon ? ` · cupom ${c.discountCoupon}` : ''}${c.deliveryMethod === 'RETIRA' ? ' · retira (sem frete)' : c.freightAmount ? ` · frete ${formatCurrency(Number(c.freightAmount))}` : ''}`,
     c.approvedAt ? `Aprovado em ${new Date(c.approvedAt).toLocaleDateString('pt-BR')}` : '',
   ]
