@@ -20,7 +20,7 @@ function pacoteDoCaso(c: { service?: { name: string; type: string } | null; bill
   const tipo = b === 'UNIT' || b === 'UNIDADE' ? 'UNIDADE' : b === 'MID' ? 'MID' : b === 'FULL' ? 'FULL' : null
   return tipo ? { tipo, nome: NOMES[tipo] } : null
 }
-const SELECT = { id: true, caseNumber: true, status: true, createdAt: true, approvedAt: true, planejamentoLab: true, checagem: true, billingType: true,
+const SELECT = { id: true, caseNumber: true, status: true, createdAt: true, approvedAt: true, planejamentoLab: true, checagem: true, billingType: true, legacyId: true,
   service: { select: { name: true, type: true } } } as const
 
 /**
@@ -48,7 +48,8 @@ export async function saldoSeries(prisma: PrismaClient, patientId: string) {
   let contratadas: number | null = null
   if (tipo === 'MID') contratadas = MID_SERIES_CONTRATADAS
   if (tipo === 'UNIDADE') {
-    const est = seriesEstimadasTratamento(contrato.checagem)
+    // Ortholab 1: a Unidade era paga por fase, então o contratado é o que aquela fase produziu
+    const est = contrato.legacyId ? null : seriesEstimadasTratamento(contrato.checagem)
     contratadas = est ? est.total : series(contrato.planejamentoLab) || null
   }
   const desde = casos.filter(c => c.createdAt >= contrato.createdAt)
@@ -82,7 +83,8 @@ export async function continuidadeDoCaso(prisma: PrismaClient, caso: { id: strin
   let contratadas: number | null = null
   if (tipo === 'MID') contratadas = MID_SERIES_CONTRATADAS
   if (tipo === 'UNIDADE') {
-    const est = seriesEstimadasTratamento(contrato.checagem)
+    // Ortholab 1: a Unidade era paga por fase, então o contratado é o que aquela fase produziu
+    const est = contrato.legacyId ? null : seriesEstimadasTratamento(contrato.checagem)
     contratadas = est ? est.total : series(contrato.planejamentoLab) || null
   }
   const produzidas = casos.filter(c => c.createdAt >= contrato.createdAt && PRODUZIDO.includes(c.status as any))
