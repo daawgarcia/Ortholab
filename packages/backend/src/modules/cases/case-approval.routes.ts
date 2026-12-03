@@ -4,6 +4,14 @@ import { Role, ApprovalVideoStatus, ApprovalDocStatus, CaseStatus, PushLevel } f
 import { whatsappService } from '../../services/whatsapp.service'
 import path from 'path'
 import { promises as fs } from 'fs'
+import { STATUS_ANTES_DA_APROVACAO, lerNumerosAprovacao, ERRO_NUMEROS_APROVACAO, enviarParaAprovacaoPeloArquivo } from '../workflow/enviar-aprovacao'
+
+/** Campos enviados junto com o arquivo (antes dele, no mesmo formulário) */
+function camposDoArquivo(mp: any) {
+  const f: any = mp?.fields || {}
+  const v = (k: string) => (f[k] && !Array.isArray(f[k]) ? f[k].value : undefined)
+  return { seriesSuperior: v('seriesSuperior'), seriesInferior: v('seriesInferior'), guias: v('guias') }
+}
 
 export async function caseApprovalRoutes(fastify: FastifyInstance) {
   // Upload de vídeo de aprovação
@@ -565,12 +573,16 @@ export async function caseApprovalRoutes(fastify: FastifyInstance) {
     if (!(allowedRoles as Role[]).includes(user.role)) {
       return reply.status(403).send({ error: 'Apenas equipe técnica pode fazer upload' })
     }
-    const caseData = await fastify.prisma.case.findUnique({ where: { id: caseId }, select: { id: true } })
+    const caseData = await fastify.prisma.case.findUnique({ where: { id: caseId }, select: { id: true, status: true } })
     if (!caseData) return reply.status(404).send({ error: 'Caso não encontrado' })
+    // Subir o relatório ou o vídeo manda o caso direto para aprovação do dentista
+    const vaiParaAprovacao = STATUS_ANTES_DA_APROVACAO.includes(caseData.status as any)
 
     const mp = await request.file({ limits: { fileSize: 50 * 1024 * 1024 } })
     if (!mp) return reply.status(400).send({ error: 'Arquivo não fornecido' })
     if (mp.mimetype !== 'application/pdf') return reply.status(400).send({ error: 'Apenas PDFs são aceitos' })
+    const numerosPdf = lerNumerosAprovacao(camposDoArquivo(mp))
+    if (vaiParaAprovacao && !numerosPdf) return reply.status(400).send({ error: ERRO_NUMEROS_APROVACAO })
 
     const buffer = await mp.toBuffer()
     const { url } = await fastify.s3.upload(buffer, mp.filename || 'relatorio.pdf', mp.mimetype, `cases/${caseId}/reports`)
@@ -586,7 +598,10 @@ export async function caseApprovalRoutes(fastify: FastifyInstance) {
         fileType: 'application/pdf',
       },
     })
-    return reply.status(201).send({ document: doc })
+    const envio = vaiParaAprovacao && numerosPdf
+      ? await enviarParaAprovacaoPeloArquivo(fastify, caseId, user.id, numerosPdf, 'relatório')
+      : { enviado: false, avisoSeries: null }
+    return reply.status(201).send({ document: doc, enviadoParaAprovacao: envio.enviado, avisoSeries: envio.avisoSeries })
   })
 
   // Upload direto de vídeo para Checagem Virtual 3D (multipart)
@@ -597,13 +612,17 @@ export async function caseApprovalRoutes(fastify: FastifyInstance) {
     if (!(allowedRoles as Role[]).includes(user.role)) {
       return reply.status(403).send({ error: 'Apenas equipe técnica pode fazer upload' })
     }
-    const caseData = await fastify.prisma.case.findUnique({ where: { id: caseId }, select: { id: true } })
+    const caseData = await fastify.prisma.case.findUnique({ where: { id: caseId }, select: { id: true, status: true } })
     if (!caseData) return reply.status(404).send({ error: 'Caso não encontrado' })
+    // Subir o relatório ou o vídeo manda o caso direto para aprovação do dentista
+    const vaiParaAprovacao = STATUS_ANTES_DA_APROVACAO.includes(caseData.status as any)
 
     const mp = await request.file({ limits: { fileSize: 500 * 1024 * 1024 } })
     if (!mp) return reply.status(400).send({ error: 'Arquivo não fornecido' })
     const allowedVideoTypes = ['video/mp4', 'video/webm', 'video/quicktime']
     if (!allowedVideoTypes.includes(mp.mimetype)) return reply.status(400).send({ error: 'Apenas MP4/WebM/MOV são aceitos' })
+    const numerosVideo = lerNumerosAprovacao(camposDoArquivo(mp))
+    if (vaiParaAprovacao && !numerosVideo) return reply.status(400).send({ error: ERRO_NUMEROS_APROVACAO })
 
     const buffer = await mp.toBuffer()
     const { url } = await fastify.s3.upload(buffer, mp.filename || 'checagem3d.mp4', mp.mimetype, `cases/${caseId}/videos`)
@@ -617,7 +636,10 @@ export async function caseApprovalRoutes(fastify: FastifyInstance) {
         fileSize: buffer.length,
       },
     })
-    return reply.status(201).send({ video })
+    const envio = vaiParaAprovacao && numerosVideo
+      ? await enviarParaAprovacaoPeloArquivo(fastify, caseId, user.id, numerosVideo, 'vídeo de checagem')
+      : { enviado: false, avisoSeries: null }
+    return reply.status(201).send({ video, enviadoParaAprovacao: envio.enviado, avisoSeries: envio.avisoSeries })
   })
 
   // GET /patient/:patientId/approvals — agrega vídeos e docs de todos os casos do paciente

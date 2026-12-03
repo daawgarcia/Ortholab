@@ -531,11 +531,59 @@ function useArquivosTrabalho(patientId: string) {
   }
 }
 
+// Etapas antes do envio ao dentista: subir o relatório ou o vídeo já manda o caso para aprovação
+const STATUS_ANTES_DA_APROVACAO = ['IN_PLANNING', 'IN_MOVEMENT', 'LAB_APPROVAL', 'REVISION_REQUESTED']
+type NumerosEnvio = { sup: string; inf: string; guias: string }
+const NUMEROS_VAZIOS: NumerosEnvio = { sup: '', inf: '', guias: '' }
+
+function numerosValidos(n: NumerosEnvio) {
+  return n.sup !== '' && n.inf !== '' && Number(n.sup) + Number(n.inf) > 0
+}
+
+function anexarNumeros(formData: FormData, n: NumerosEnvio) {
+  // os campos vão antes do arquivo para o servidor ler junto
+  formData.append('seriesSuperior', n.sup)
+  formData.append('seriesInferior', n.inf)
+  formData.append('guias', n.guias || '0')
+}
+
+function CamposEnvioAprovacao({ value, onChange, caso }: { value: NumerosEnvio; onChange: (v: NumerosEnvio) => void; caso: any }) {
+  const pdfSup = caso?.checagem?.seriesFaseSuperior
+  const pdfInf = caso?.checagem?.seriesFaseInferior
+  return (
+    <div className="rounded-md bg-amber-50 p-3 ring-1 ring-amber-200 max-w-md">
+      <p className="mb-2 text-xs font-medium text-amber-800">Ao enviar o arquivo, o caso vai direto para aprovação do dentista. Informe antes:</p>
+      <div className="grid grid-cols-3 gap-2">
+        {([['sup', 'Alinhadores sup.'], ['inf', 'Alinhadores inf.'], ['guias', 'Guias attach.']] as const).map(([k, l]) => (
+          <label key={k} className="text-[11px] text-gray-600">{l}
+            <input value={value[k]} inputMode="numeric" onChange={e => onChange({ ...value, [k]: e.target.value.replace(/\D/g, '') })}
+              placeholder={k === 'sup' ? (pdfSup != null ? String(pdfSup * 2) : '') : k === 'inf' ? (pdfInf != null ? String(pdfInf * 2) : '') : '0'}
+              className="mt-0.5 h-8 w-full rounded border bg-white px-2 text-center text-sm" />
+          </label>
+        ))}
+      </div>
+      {pdfSup != null && <p className="mt-1 text-[11px] text-gray-500">PDF do planejamento: {pdfSup ?? 0} séries sup. / {pdfInf ?? 0} inf. = {Number(pdfSup ?? 0) * 2} / {Number(pdfInf ?? 0) * 2} alinhadores</p>}
+    </div>
+  )
+}
+
+function avisarEnvio(res: any, tipo: string) {
+  const d = res?.data || {}
+  toast({
+    title: d.enviadoParaAprovacao ? `${tipo} enviado. Caso enviado para aprovação do dentista.` : `${tipo} enviado com sucesso!`,
+    description: d.avisoSeries || undefined,
+  })
+}
+
 function RelatorioTab({ patientId, cases }: { patientId: string; cases: any[] }) {
   const { user } = useAuthStore()
   const [uploading, setUploading] = useState(false)
   const isLabOrAdmin = ['ADMIN', 'LAB_TECH', 'EXPEDITION'].includes(user?.role || '')
-  const uploadCaseId = cases.find(c => !['COMPLETED', 'DRAFT', 'SUBMITTED'].includes(c.status))?.id || cases[0]?.id
+  const uploadCase = cases.find(c => !['COMPLETED', 'DRAFT', 'SUBMITTED'].includes(c.status)) || cases[0]
+  const uploadCaseId = uploadCase?.id
+  const pedeNumeros = STATUS_ANTES_DA_APROVACAO.includes(uploadCase?.status)
+  const [numeros, setNumeros] = useState<NumerosEnvio>(NUMEROS_VAZIOS)
+  const qcRel = useQueryClient()
 
   const { data, refetch } = useQuery({
     queryKey: ['patient-approvals', patientId],
@@ -550,13 +598,21 @@ function RelatorioTab({ patientId, cases }: { patientId: string; cases: any[] })
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file || !uploadCaseId) return
+    if (pedeNumeros && !numerosValidos(numeros)) {
+      toast({ variant: 'destructive', title: 'Informe os alinhadores e as guias antes de enviar' })
+      e.target.value = ''
+      return
+    }
     setUploading(true)
     const formData = new FormData()
+    if (pedeNumeros) anexarNumeros(formData, numeros)
     formData.append('file', file)
     try {
-      await api.post(`/cases/${uploadCaseId}/upload-pdf`, formData, { headers: { 'Content-Type': undefined } })
-      toast({ title: 'Relatório enviado com sucesso!' })
+      const res = await api.post(`/cases/${uploadCaseId}/upload-pdf`, formData, { headers: { 'Content-Type': undefined } })
+      avisarEnvio(res, 'Relatório')
+      setNumeros(NUMEROS_VAZIOS)
       refetch()
+      qcRel.invalidateQueries()
     } catch (err: any) {
       toast({ variant: 'destructive', title: 'Erro ao enviar PDF', description: err?.response?.data?.error })
     } finally {
@@ -574,9 +630,10 @@ function RelatorioTab({ patientId, cases }: { patientId: string; cases: any[] })
       {isLabOrAdmin && (
         <div>
           {!uploadCaseId && <p className="text-xs text-amber-600 mb-2">Nenhum caso ativo encontrado para este paciente.</p>}
-          <label className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer text-sm font-medium hover:bg-gray-50 ${uploading || !uploadCaseId ? 'opacity-50 pointer-events-none' : ''}`}>
+          {pedeNumeros && <div className="mb-2"><CamposEnvioAprovacao value={numeros} onChange={setNumeros} caso={uploadCase} /></div>}
+          <label className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer text-sm font-medium hover:bg-gray-50 ${uploading || !uploadCaseId || (pedeNumeros && !numerosValidos(numeros)) ? 'opacity-50 pointer-events-none' : ''}`}>
             <Plus className="w-4 h-4" />
-            {uploading ? 'Enviando...' : 'Enviar PDF de Relatório'}
+            {uploading ? 'Enviando...' : pedeNumeros ? 'Enviar PDF de Relatório e mandar para aprovação' : 'Enviar PDF de Relatório'}
             <input type="file" accept="application/pdf,.pdf" className="hidden" onChange={handleUpload} disabled={uploading || !uploadCaseId} />
           </label>
         </div>
@@ -622,7 +679,11 @@ function CheckagemVirtual3DTab({ patientId, cases }: { patientId: string; cases:
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const canDelete = ['ADMIN', 'LAB_TECH'].includes(user?.role || '')
   const isLabOrAdmin = ['ADMIN', 'LAB_TECH', 'EXPEDITION'].includes(user?.role || '')
-  const uploadCaseId = cases.find(c => !['COMPLETED', 'DRAFT', 'SUBMITTED'].includes(c.status))?.id || cases[0]?.id
+  const uploadCase = cases.find(c => !['COMPLETED', 'DRAFT', 'SUBMITTED'].includes(c.status)) || cases[0]
+  const uploadCaseId = uploadCase?.id
+  const pedeNumeros = STATUS_ANTES_DA_APROVACAO.includes(uploadCase?.status)
+  const [numeros, setNumeros] = useState<NumerosEnvio>(NUMEROS_VAZIOS)
+  const qcVid = useQueryClient()
 
   const { data, refetch } = useQuery({
     queryKey: ['patient-approvals', patientId],
@@ -634,17 +695,25 @@ function CheckagemVirtual3DTab({ patientId, cases }: { patientId: string; cases:
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file || !uploadCaseId) return
+    if (pedeNumeros && !numerosValidos(numeros)) {
+      toast({ variant: 'destructive', title: 'Informe os alinhadores e as guias antes de enviar' })
+      e.target.value = ''
+      return
+    }
     setUploading(true)
     setProgress(0)
     const formData = new FormData()
+    if (pedeNumeros) anexarNumeros(formData, numeros)
     formData.append('file', file)
     try {
-      await api.post(`/cases/${uploadCaseId}/upload-video`, formData, {
+      const res = await api.post(`/cases/${uploadCaseId}/upload-video`, formData, {
         headers: { 'Content-Type': undefined },
         onUploadProgress: (evt: any) => setProgress(Math.round((evt.loaded / (evt.total || 1)) * 100)),
       })
-      toast({ title: 'Vídeo enviado com sucesso!' })
+      avisarEnvio(res, 'Vídeo')
+      setNumeros(NUMEROS_VAZIOS)
       refetch()
+      qcVid.invalidateQueries()
     } catch (err: any) {
       toast({ variant: 'destructive', title: 'Erro ao enviar vídeo', description: err?.response?.data?.error })
     } finally {
@@ -674,9 +743,10 @@ function CheckagemVirtual3DTab({ patientId, cases }: { patientId: string; cases:
       {isLabOrAdmin && (
         <div className="space-y-2">
           {!uploadCaseId && <p className="text-xs text-amber-600">Nenhum caso ativo encontrado para este paciente.</p>}
-          <label className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer text-sm font-medium hover:bg-gray-50 ${uploading || !uploadCaseId ? 'opacity-50 pointer-events-none' : ''}`}>
+          {pedeNumeros && <CamposEnvioAprovacao value={numeros} onChange={setNumeros} caso={uploadCase} />}
+          <label className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer text-sm font-medium hover:bg-gray-50 ${uploading || !uploadCaseId || (pedeNumeros && !numerosValidos(numeros)) ? 'opacity-50 pointer-events-none' : ''}`}>
             <Plus className="w-4 h-4" />
-            {uploading ? `Enviando... ${progress}%` : 'Enviar Vídeo MP4'}
+            {uploading ? `Enviando... ${progress}%` : pedeNumeros ? 'Enviar vídeo e mandar para aprovação' : 'Enviar Vídeo MP4'}
             <input type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.mov" className="hidden" onChange={handleUpload} disabled={uploading || !uploadCaseId} />
           </label>
           {uploading && (
