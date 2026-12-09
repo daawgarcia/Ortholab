@@ -53,11 +53,11 @@
   });
   pintar();
 
-  // equipe: marcar o curso inteiro (teste do certificado)
+  // marcar o Curso do Credenciado inteiro como visto (libera o certificado)
   var tc = document.querySelector('[data-eap-teste-curso]');
   if (tc) tc.addEventListener('click', function () {
     var f = lerFeitas(); tc.getAttribute('data-eap-teste-curso').split(',').forEach(function (x) { if (f.indexOf(x) < 0) f.push(x); });
-    gravarFeitas(f); pintar(); tc.disabled = true; tc.textContent = 'Curso marcado como assistido ✓';
+    gravarFeitas(f); pintar(); document.querySelectorAll('[data-eap-feito]').forEach(function (c) { if (f.indexOf(c.getAttribute('data-eap-feito')) >= 0) c.checked = true; }); tc.disabled = true; tc.textContent = 'Curso marcado como visto ✓';
   });
 
   // aula concluída só assistindo até o fim (90% do vídeo, contando apenas o que tocou de verdade)

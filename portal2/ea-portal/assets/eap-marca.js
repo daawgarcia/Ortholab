@@ -366,11 +366,8 @@
       y += 80; caixa(x, M, y, W - 2 * M, 130, '#f5f7fb');
       rotulo(x, 'Paciente', M + 34, y + 48); x.fillStyle = txt; x.font = '700 34px ' + FONTE; caber(x, d.paciente, M + 34, y + 96, 640);
       rotulo(x, 'Data', M + 760, y + 48); x.fillStyle = txt; x.font = '600 30px ' + FONTE; x.fillText(fd(hoje), M + 760, y + 96);
-      // plano
-      var P = PAC[d.pacote] || PAC.unidade;
-      y += 200; rotulo(x, 'Plano indicado', M, y); y += 52; x.fillStyle = txt; x.font = '700 40px ' + FONTE; x.fillText(P.nome, M, y);
-      y += 44; x.fillStyle = sub; x.font = '500 28px ' + FONTE; x.fillText('Tempo estimado de tratamento: ' + P.prazo, M, y);
-      y += 64;
+      // o que está incluso (sem nome do plano/compra e sem tempo de tratamento — pedido em dez/2026)
+      y += 210;
       ['Planejamento digital 3D do seu sorriso, antes de começar', 'Alinhadores transparentes, removíveis e praticamente invisíveis', 'Consultas de acompanhamento durante todo o tratamento'].forEach(function (t) {
         x.fillStyle = azul; x.beginPath(); x.arc(M + 12, y - 10, 9, 0, 7); x.fill(); x.fillStyle = txt; x.font = '500 29px ' + FONTE; x.fillText(t, M + 40, y); y += 50;
       });
@@ -384,9 +381,9 @@
       y += (e ? 300 : 250) + 60;
       if (d.pagamento) { rotulo(x, 'Formas de pagamento', M, y); x.fillStyle = txt; x.font = '500 29px ' + FONTE; caber(x, d.pagamento, M, y + 44, W - 2 * M); y += 100; }
       if (d.obs) { rotulo(x, 'Observações', M, y); x.fillStyle = txt; x.font = '500 27px ' + FONTE; y = quebrar(x, d.obs, M, y + 44, W - 2 * M, 38) + 30; }
-      x.fillStyle = sub; x.font = '500 24px ' + FONTE; quebrar(x, 'Proposta válida até ' + fd(val) + '. O tempo de tratamento é uma estimativa e pode variar conforme cada caso.', M, Math.max(y + 10, 1430), W - 2 * M, 34);
-      // assinatura
-      var ya = 1590; x.fillStyle = '#c9d3e6'; x.fillRect(W / 2 - 260, ya, 520, 2);
+      x.fillStyle = sub; x.font = '500 24px ' + FONTE; var yFim = quebrar(x, 'Proposta válida até ' + fd(val) + '.', M, Math.max(y + 10, 1430), W - 2 * M, 34);
+      // assinatura: sempre abaixo do texto (antes a linha podia cruzar a última frase)
+      var ya = Math.min(Math.max(1590, yFim + 50), H - 130); x.fillStyle = '#c9d3e6'; x.fillRect(W / 2 - 260, ya, 520, 2);
       x.textAlign = 'center'; x.fillStyle = txt; x.font = '600 27px ' + FONTE; x.fillText(C.dentista.nome + (C.dentista.cro ? ' · CRO ' + C.dentista.cro : ''), W / 2, ya + 42);
       x.fillStyle = '#8a93a3'; x.font = '500 21px ' + FONTE; x.fillText('Profissional credenciado Esthetic Aligner', W / 2, ya + 76);
       x.fillStyle = azul; x.fillRect(0, H - 14, W, 14);

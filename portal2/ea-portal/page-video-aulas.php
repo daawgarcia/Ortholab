@@ -24,7 +24,7 @@ if ($atual && function_exists('eap_aula_aberta') && !current_user_can('edit_page
   <section class="eap-conteudo"><div class="eap-wrap"><div class="eap-vazio">Ainda não há aulas cadastradas.<?php if (current_user_can('edit_pages')) echo ' <a href="' . esc_url(admin_url('admin.php?page=eap-importar')) . '">Importar as aulas do portal antigo</a>.'; ?></div></div></section>
 <?php else : ?>
 <div class="eap-wrap"><?php eapt_cert_faixa('eap-cert-faixa--aulas'); ?>
-<?php if (current_user_can('edit_pages') && function_exists('eap_curso_ids') && eap_curso_ids()) : ?><p class="eap-teste-curso"><button type="button" class="eap-btn eap-btn--linha" data-eap-teste-curso="<?php echo esc_attr(implode(',', eap_curso_ids())); ?>">Equipe: marcar todo o Curso do Credenciado como assistido (teste do certificado)</button></p><?php endif; ?></div>
+<?php if (function_exists('eap_curso_ids') && eap_curso_ids()) : ?><p class="eap-teste-curso"><button type="button" class="eap-btn eap-btn--linha" data-eap-teste-curso="<?php echo esc_attr(implode(',', eap_curso_ids())); ?>">Marcar todo o Curso do Credenciado como visto</button></p><?php endif; ?></div>
 <section class="eap-wrap eap-curso" data-eap-curso>
   <div class="eap-curso__player">
     <div class="eap-video"><?php echo eap_video_embed(get_post_meta($atual->ID, '_eap_video', true)); ?></div>
@@ -35,12 +35,8 @@ if ($atual && function_exists('eap_aula_aberta') && !current_user_can('edit_page
         <?php if ($atual->post_excerpt) echo '<p>' . esc_html($atual->post_excerpt) . '</p>'; ?>
       </div>
       <?php $tem_video = (bool) get_post_meta($atual->ID, '_eap_video', true);
-      if (current_user_can('edit_pages') || !$tem_video) : ?>
-        <label class="eap-check eap-feito"><input type="checkbox" data-eap-feito="<?php echo (int) $atual->ID; ?>"> Marcar como assistida<?php echo current_user_can('edit_pages') && $tem_video ? ' <small>(só a equipe)</small>' : ''; ?></label>
-      <?php endif; ?>
-      <?php if ($tem_video && !current_user_can('edit_pages')) : ?>
-        <div class="eap-assistir" data-eap-assistir="<?php echo (int) $atual->ID; ?>"><span class="eap-assistir__bar"><i></i></span><span class="eap-assistir__txt">Assista até o fim para concluir esta aula</span></div>
-      <?php endif; ?>
+      ?>
+        <label class="eap-check eap-feito"><input type="checkbox" data-eap-feito="<?php echo (int) $atual->ID; ?>"> Marcar como vista</label>
     </div>
     <div class="eap-curso__nav">
       <?php if ($ant) : ?><a class="eap-btn eap-btn--linha" href="<?php echo esc_url($link($ant)); ?>">← Anterior</a><?php else : ?><span></span><?php endif; ?>

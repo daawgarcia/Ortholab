@@ -1,7 +1,7 @@
 <?php
 /**
  * Ferramentas do dentista: certificado do Curso do Credenciado.
- * O certificado é liberado quando todas as aulas da categoria "Curso do Credenciado" estão marcadas como assistidas.
+ * O certificado é liberado quando todas as aulas da categoria "Curso do Credenciado" estão marcadas como vistas (o dentista pode marcar à mão).
  */
 if (!defined('ABSPATH')) exit;
 

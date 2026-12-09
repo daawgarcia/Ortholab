@@ -94,9 +94,8 @@ add_action('wp_ajax_eap_feitas', function () {
     $ids = array_filter(array_map('intval', explode(',', (string) ($_POST['ids'] ?? ''))));
     $ids = array_values(array_filter(array_unique($ids), fn($id) => get_post_type($id) === 'ea_aula'));
     $uid = get_current_user_id();
-    // Dentista não marca à mão: só a equipe (para testes). Para o dentista, a aula entra na lista
-    // quando ele assiste até o fim (eap_assistiu); aqui ele só consegue manter o que já tem.
-    if (!current_user_can('edit_pages')) { $ja = eap_aulas_feitas($uid); $ids = array_values(array_filter($ids, fn($id) => in_array($id, $ja, true) || !get_post_meta($id, '_eap_video', true))); }
+    // Decidido em dez/2026: o dentista pode marcar as aulas como vistas à mão (inclusive o curso todo)
+    // e baixar o certificado na hora, sem precisar assistir até o fim.
     $antes = (string) get_user_meta($uid, 'eap_curso_concluido_em', true);
     update_user_meta($uid, 'eap_aulas_feitas', array_slice($ids, 0, 2000));
     $agora = function_exists('eap_curso_concluido') ? eap_curso_concluido($uid) : '';
