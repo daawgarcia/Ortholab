@@ -34,9 +34,7 @@ if ($atual && function_exists('eap_aula_aberta') && !current_user_can('edit_page
         <h2><?php echo esc_html(get_the_title($atual)); ?></h2>
         <?php if ($atual->post_excerpt) echo '<p>' . esc_html($atual->post_excerpt) . '</p>'; ?>
       </div>
-      <?php $tem_video = (bool) get_post_meta($atual->ID, '_eap_video', true);
-      ?>
-        <label class="eap-check eap-feito"><input type="checkbox" data-eap-feito="<?php echo (int) $atual->ID; ?>"> Marcar como vista</label>
+      <label class="eap-check eap-feito"><input type="checkbox" data-eap-feito="<?php echo (int) $atual->ID; ?>"> Marcar como vista</label>
     </div>
     <div class="eap-curso__nav">
       <?php if ($ant) : ?><a class="eap-btn eap-btn--linha" href="<?php echo esc_url($link($ant)); ?>">← Anterior</a><?php else : ?><span></span><?php endif; ?>

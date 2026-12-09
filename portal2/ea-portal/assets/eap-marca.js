@@ -294,7 +294,7 @@
       mo = modal('<h3 class="eap-ferr-tit">Orçamento para o paciente</h3><p class="eap-ferr-sub">Os valores são <b>seus</b>: você define quanto cobra. Eles ficam salvos só na sua conta para os próximos orçamentos.</p>'
         + '<div class="eap-ferr-campos eap-ferr-campos--2">'
         + '<label class="l2">Nome do paciente<input data-o="paciente" maxlength="80"></label>'
-        + '<label>Tratamento<select data-o="pacote"><option value="unidade">Compra por Unidade (6 a 8 meses)</option><option value="mid">Pacote MID (cerca de 10 meses)</option><option value="full">Pacote FULL (acima de 10 meses)</option></select></label>'
+        + '<label>Tratamento<select data-o="pacote"><option value="unidade">Compra por Unidade</option><option value="mid">Pacote MID</option><option value="full">Pacote FULL</option></select></label>'
         + '<label>Valor total do tratamento (R$)<input data-o="valor" inputmode="decimal" placeholder="Ex.: 8.500,00"></label>'
         + '<label>Entrada (R$, opcional)<input data-o="entrada" inputmode="decimal" placeholder="0,00"></label>'
         + '<label>Parcelas do restante<input data-o="parcelas" inputmode="numeric" maxlength="2"></label>'
