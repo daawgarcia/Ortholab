@@ -19,7 +19,7 @@ const ES: Record<string, string> = {
   'Conteúdo': 'Contenido', 'Vídeos': 'Videos', 'Push / Avisos': 'Push / Avisos', 'Módulos': 'Módulos',
   'Configurações': 'Configuración', 'ADMINISTRAÇÃO': 'ADMINISTRACIÓN', 'Administração': 'Administración', 'Carteira': 'Cartera',
   'Notificações': 'Notificaciones', 'Marcar todas como lidas': 'Marcar todas como leídas', 'Limpar notificações': 'Borrar notificaciones',
-  'Nenhuma notificação': 'Ninguna notificación', 'Abrir notificação': 'Abrir notificación', 'Sair': 'Salir', 'Meu Perfil': 'Mi Perfil',
+  'Nenhuma notificação': 'Ninguna notificación', 'Abrir notificação': 'Abrir notificación', 'Sair': 'Salir', 'Abrir menu': 'Abrir menú', 'Fechar menu': 'Cerrar menú', 'Voltar para as conversas': 'Volver a las conversaciones', 'Meu Perfil': 'Mi Perfil',
   'Buscar paciente ou nº da caixa': 'Buscar paciente o n.º de caja', 'Buscar paciente, caixa ou dentista': 'Buscar paciente, caja o dentista',
   'Buscando…': 'Buscando…', 'Ocultar menu': 'Ocultar menú', 'Mostrar menu': 'Mostrar menú', 'Idioma': 'Idioma',
 
