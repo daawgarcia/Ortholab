@@ -375,6 +375,7 @@ const ES: Record<string, string> = {
   'paciente(s) cadastrado(s)': 'paciente(s) registrado(s)',
   'paciente(s) deste dentista ·': 'paciente(s) de este dentista ·',
   // ---- completado em 13/12/2026 (todas as telas)
+  'Abrir a ficha do paciente': 'Abrir la ficha del paciente',
   'Nenhum serviço disponível no momento.': 'Ningún servicio disponible por el momento.',
   'Observações sobre preços': 'Observaciones sobre precios',
   'Digite pelo menos 2 letras.': 'Escribe al menos 2 letras.',
@@ -1014,6 +1015,8 @@ const PADROES: Array<[RegExp, (...m: string[]) => string]> = [
   [/^(\d+x) de (R\$ ?[\d.,]+)$/, (_, n, v) => `${n} de ${v}`],
   [/^= (\d+) a (\d+) alinhadores$/, (_, a, b) => `= ${a} a ${b} alineadores`],
   [/^(\d+) séries \((\d+) alinhadores\)$/, (_, a, b) => `${a} series (${b} alineadores)`],
+  [/^(\d+) sup \+ (\d+) inf alinhadores(.*)$/, (_, a, b, r) => `${a} sup + ${b} inf alineadores${r.replace('guia(s)', 'guía(s)')}`],
+  [/^Planejamento: (\d+) sup \+ (\d+) inf alinhadores$/, (_, a, b) => `Planificación: ${a} sup + ${b} inf alineadores`],
 ]
 
 export function traduzir(texto: string, idioma: Idioma): string {

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import api from '@/lib/api'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -32,6 +33,21 @@ function getAmountDetails(c: any) {
   }
 
   return { tone: 'text-muted-foreground', text: 'Valor ainda sem composição disponível' }
+}
+
+
+/** Quantidade do caso para o financeiro: a definida pelo laboratório; sem ela, a do planejamento escolhido (PDF). */
+function quantidadeCaso(c: any): string | null {
+  const lab = c.planejamentoLab
+  if (lab && lab.seriesSuperior != null) {
+    return `${lab.seriesSuperior} sup + ${lab.seriesInferior} inf alinhadores${Number(lab.guias) > 0 ? ` · ${lab.guias} guia(s)` : ''}`
+  }
+  const ch = c.checagem
+  if (!ch) return null
+  const lista: any[] = Array.isArray(ch.planejamentos) && ch.planejamentos.length ? ch.planejamentos : [ch]
+  const p = lista.find(x => x.arquivoId === (ch.escolhido || ch.arquivoId)) || lista[lista.length - 1]
+  if (p?.seriesFaseSuperior == null && p?.seriesFaseInferior == null) return null
+  return `Planejamento: ${Number(p.seriesFaseSuperior || 0) * 2} sup + ${Number(p.seriesFaseInferior || 0) * 2} inf alinhadores`
 }
 
 /** Texto pronto para digitar no Protheus (processo manual do financeiro até a integração). */
@@ -173,15 +189,22 @@ export default function FinancialPage() {
               {cases.map((c: any) => (
                 <div key={c.id} className="grid grid-cols-2 gap-x-3 gap-y-2 px-4 py-3 md:grid-cols-12 md:gap-4 md:px-6 items-center text-sm">
                   <div className="col-span-2 md:col-span-1">
-                    <p className="font-bold text-primary">{c.patient?.boxNumber || 'sem caixa'}</p>
+                    {c.patientId
+                      ? <Link to={`/patients/${c.patientId}`} title="Abrir a ficha do paciente" className="font-bold text-primary hover:underline">{c.patient?.boxNumber || 'sem caixa'}</Link>
+                      : <p className="font-bold text-primary">{c.patient?.boxNumber || 'sem caixa'}</p>}
                     {(c.faturamentoDesde || c.approvedAt) && c.faturamentoPendente && !c.financial?.invoiceNumber && (() => { const d = diasUteis(c.faturamentoDesde || c.approvedAt); return <p className={`text-[11px] ${d >= 2 ? 'font-semibold text-rose-600' : 'text-muted-foreground'}`}>{d === 0 ? 'aprovado hoje' : `há ${d}d úteis`}</p> })()}
                     <button type="button" title="Copiar os dados para lançar no Protheus" onClick={() => { navigator.clipboard.writeText(textoProtheus(c, getDisplayAmount(c))); toast({ title: 'Copiado', description: 'Dados prontos para colar no Protheus.' }) }}
                       className="mt-1 inline-flex items-center gap-1 text-[11px] text-gray-500 hover:text-primary"><Copy className="h-3 w-3" /> Protheus</button>
                   </div>
-                  <div className="col-span-1 md:col-span-2">{c.patientName}</div>
+                  <div className="col-span-1 md:col-span-2">
+                    {c.patientId ? <Link to={`/patients/${c.patientId}`} className="hover:text-primary hover:underline">{c.patientName}</Link> : c.patientName}
+                  </div>
                   <div className="col-span-1 md:col-span-2">{c.dentist?.name}</div>
                   <div className="col-span-2 md:col-span-2 text-muted-foreground text-xs"><p>{c.dentist?.clinic}</p><p>{c.dentist?.cnpj}</p></div>
-                  <div className="col-span-1 md:col-span-1 text-xs text-muted-foreground">{c.service?.name || '-'}</div>
+                  <div className="col-span-1 md:col-span-1 text-xs text-muted-foreground">
+                    <p className="font-medium text-gray-700">{c.service?.name || '-'}{c.installmentOption ? ` · ${c.installmentOption}` : ''}</p>
+                    {quantidadeCaso(c) && <p className="mt-0.5 leading-tight">{quantidadeCaso(c)}</p>}
+                  </div>
                   <div className="col-span-1 md:col-span-1 font-medium">
                     {getDisplayAmount(c) !== null ? formatCurrency(getDisplayAmount(c)) : '-'}
                     <p className={`mt-1 text-[11px] leading-tight ${getAmountDetails(c).tone}`}>{getAmountDetails(c).text}</p>
