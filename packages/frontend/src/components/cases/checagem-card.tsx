@@ -90,7 +90,7 @@ export function ChecagemCard({ checagem, aguardandoDesde, planejamentoLab, caseI
 
       {atual ? (
         <>
-          <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Arcada nome="Arcada superior" fase={atual.seriesFaseSuperior} estimativa={atual.estimativaSuperior ?? atual.estimativaGeral} />
             <Arcada nome="Arcada inferior" fase={atual.seriesFaseInferior} estimativa={atual.estimativaInferior ?? atual.estimativaGeral} />
           </div>

@@ -65,7 +65,7 @@ export default function DentistDetailPage() {
           <p className="text-sm font-semibold text-gray-700">Info do Dentista</p>
           {dentist.totvsCode && <span className="ml-auto text-xs text-gray-400">TOTVS: {dentist.totvsCode}</span>}
         </div>
-        <div className="p-5 grid grid-cols-2 gap-4 text-sm">
+        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <Info label="Nome" value={dentist.name} />
           <Info label="E-mail" value={dentist.email} />
           <Info label="CRO" value={dentist.cro} />
@@ -84,7 +84,7 @@ export default function DentistDetailPage() {
             <Button size="sm" variant="outline" onClick={() => setEditing(true)}>Editar</Button>
           )}
         </div>
-        <div className="p-5 grid grid-cols-2 gap-4">
+        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
           {editing ? (
             <>
               <Field label="Rua *" value={form.deliveryStreet} onChange={v => set('deliveryStreet', v)} />
@@ -96,7 +96,7 @@ export default function DentistDetailPage() {
               <Field label="UF" value={form.deliveryState} onChange={v => set('deliveryState', v)} />
               <Field label="Tel Comercial" value={form.deliveryPhone} onChange={v => set('deliveryPhone', v)} />
               <Field label="Celular" value={form.deliveryMobile} onChange={v => set('deliveryMobile', v)} />
-              <div className="col-span-2 flex gap-3 justify-end pt-2">
+              <div className="sm:col-span-2 flex gap-3 justify-end pt-2">
                 <Button variant="outline" onClick={() => setEditing(false)}>Cancelar</Button>
                 <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending}>
                   {saveMutation.isPending ? 'Salvando...' : 'Salvar'}

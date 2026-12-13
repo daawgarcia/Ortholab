@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { LinksSso } from './links-sso'
+import { SeletorIdioma } from './seletor-idioma'
 import { Link, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useAuthStore } from '@/store/auth'
@@ -11,7 +12,7 @@ import {
   Briefcase, ExternalLink, ChevronRight, ChevronDown,
   FlaskConical, Printer, Beaker, Send, UserCircle,
   CreditCard, BookOpen, Radio, PlaySquare, FileText, Video, MessageCircle,
-  Inbox, Smartphone, BarChart3, FolderKanban, ShieldCheck
+  Inbox, Smartphone, BarChart3, FolderKanban, ShieldCheck, X, LogOut
 } from 'lucide-react'
 
 const WORKFLOW_ROLES = ['LAB_TECH', 'ADMIN', 'FINANCIAL', 'EXPEDITION', 'SELLER'] // Vendas vê todos os workflows
@@ -51,8 +52,8 @@ const adminNav = [
   { label: 'Configurações', href: '/admin/settings', icon: Settings },
 ]
 
-export function Sidebar() {
-  const { user } = useAuthStore()
+export function Sidebar({ mobile, onClose }: { mobile?: boolean; onClose?: () => void } = {}) {
+  const { user, logout } = useAuthStore()
   const { pathname } = useLocation()
   const [workflowOpen, setWorkflowOpen] = useState(
     pathname.startsWith('/workflow') || pathname.startsWith('/financial')
@@ -79,10 +80,16 @@ export function Sidebar() {
     : pathname.startsWith(href)
 
   return (
-    <aside className="sidebar-gradient w-64 flex flex-col h-full text-white shrink-0">
+    <aside className={cn('sidebar-gradient flex flex-col h-full text-white shrink-0', mobile ? 'w-full pt-[env(safe-area-inset-top)]' : 'w-64')}>
       <div className="p-5 border-b border-white/10">
         <div className="flex items-center gap-3">
           <img src="/logo-ea.png" alt="Esthetic Aligner" className="h-9 w-auto" />
+          {mobile && (
+            <button onClick={onClose} aria-label="Fechar menu"
+              className="ml-auto -mr-2 rounded-lg p-2 text-white/70 hover:bg-white/10 hover:text-white">
+              <X className="h-5 w-5" />
+            </button>
+          )}
         </div>
         <p className="text-white/40 text-xs mt-2 pl-0.5">Ortholab</p>
       </div>
@@ -204,6 +211,14 @@ export function Sidebar() {
           </div>
           <Wrench className="w-3.5 h-3.5 text-white/40" />
         </Link>
+        {mobile && (
+          <div className="mt-2 flex items-center justify-between px-3 pb-[env(safe-area-inset-bottom)]">
+            <SeletorIdioma escuro />
+            <button onClick={logout} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-white/70 hover:bg-white/10 hover:text-white">
+              <LogOut className="h-4 w-4" /> Sair
+            </button>
+          </div>
+        )}
       </div>
     </aside>
   )
@@ -216,7 +231,7 @@ function NavItem({ href, icon: Icon, label, active, small }: {
     <Link to={href}
       className={cn(
         'flex items-center gap-3 px-3 rounded-lg text-sm transition-all',
-        small ? 'py-2' : 'py-2.5',
+        small ? 'py-2.5 lg:py-2' : 'py-3 lg:py-2.5',
         active ? 'bg-white/15 text-white font-medium' : 'text-white/70 hover:bg-white/10 hover:text-white'
       )}>
       <Icon className={cn('shrink-0', small ? 'w-3.5 h-3.5' : 'w-4 h-4')} />

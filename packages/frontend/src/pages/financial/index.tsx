@@ -61,22 +61,22 @@ function PacotesPerdidos() {
   return (
     <Card>
       <CardContent className="p-0">
-        <div className="flex items-center gap-2 border-b px-6 py-3">
+        <div className="flex flex-wrap items-center gap-2 border-b px-4 md:px-6 py-3">
           {[['pendente', 'A lançar no Protheus'], ['lancado', 'Já lançados'], ['', 'Todos']].map(([v, l]) => (
             <button key={v} onClick={() => setStatus(v)} className={`rounded-full px-3 py-1 text-xs ring-1 ${status === v ? 'bg-primary text-white ring-primary' : 'ring-gray-200 text-gray-600'}`}>{l}</button>
           ))}
-          <span className="ml-auto text-xs text-muted-foreground">Marcados pelo laboratório/admin em cada caso (Perdeu MID / Perdeu FULL)</span>
+          <span className="w-full md:w-auto md:ml-auto text-xs text-muted-foreground">Marcados pelo laboratório/admin em cada caso (Perdeu MID / Perdeu FULL)</span>
         </div>
         {isLoading ? <div className="py-10 text-center text-sm text-muted-foreground">Carregando...</div> :
           itens.length === 0 ? <div className="py-10 text-center text-sm text-muted-foreground">Nada por aqui.</div> : (
           <div className="divide-y">
             {itens.map((i: any) => (
-              <div key={i.id} className="grid grid-cols-12 items-center gap-4 px-6 py-3 text-sm">
-                <div className="col-span-1"><span className="rounded bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700">Perdeu {i.tipo}</span></div>
-                <div className="col-span-3"><Link to={`/cases/${i.case?.id}`} className="font-medium text-primary hover:underline">{i.case?.patientName}</Link><p className="text-xs text-muted-foreground">Caso #{i.case?.caseNumber}{i.case?.patient?.boxNumber ? ` · caixa ${i.case.patient.boxNumber}` : ''}</p></div>
-                <div className="col-span-3"><p>{i.case?.dentist?.name}</p><p className="text-xs text-muted-foreground">{i.case?.dentist?.totvsCode ? `Protheus ${i.case.dentist.totvsCode}${i.case.dentist.totvsLoja ? '/' + i.case.dentist.totvsLoja : ''} · ` : ''}{i.case?.dentist?.cnpj || i.case?.dentist?.cpf || ''}</p></div>
-                <div className="col-span-3 text-xs text-muted-foreground">Marcado por {i.marcadoPor} em {formatDate(i.marcadoEm)}{i.motivo ? ` · ${i.motivo}` : ''}{i.totvsEm ? <><br />Lançado {i.totvsPor ? `por ${i.totvsPor} ` : ''}em {formatDate(i.totvsEm)}</> : null}</div>
-                <div className="col-span-2 text-right">
+              <div key={i.id} className="grid grid-cols-2 gap-x-3 gap-y-2 px-4 py-3 md:grid-cols-12 md:gap-4 md:px-6 items-center text-sm">
+                <div className="col-span-2 md:col-span-1"><span className="rounded bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700">Perdeu {i.tipo}</span></div>
+                <div className="col-span-2 md:col-span-3"><Link to={`/cases/${i.case?.id}`} className="font-medium text-primary hover:underline">{i.case?.patientName}</Link><p className="text-xs text-muted-foreground">Caso #{i.case?.caseNumber}{i.case?.patient?.boxNumber ? ` · caixa ${i.case.patient.boxNumber}` : ''}</p></div>
+                <div className="col-span-2 md:col-span-3"><p>{i.case?.dentist?.name}</p><p className="text-xs text-muted-foreground">{i.case?.dentist?.totvsCode ? `Protheus ${i.case.dentist.totvsCode}${i.case.dentist.totvsLoja ? '/' + i.case.dentist.totvsLoja : ''} · ` : ''}{i.case?.dentist?.cnpj || i.case?.dentist?.cpf || ''}</p></div>
+                <div className="col-span-2 md:col-span-3 text-xs text-muted-foreground">Marcado por {i.marcadoPor} em {formatDate(i.marcadoEm)}{i.motivo ? ` · ${i.motivo}` : ''}{i.totvsEm ? <><br />Lançado {i.totvsPor ? `por ${i.totvsPor} ` : ''}em {formatDate(i.totvsEm)}</> : null}</div>
+                <div className="col-span-2 md:col-span-2 md:text-right">
                   {['MANUAL_PENDENTE', 'ERRO'].includes(i.totvsStatus)
                     ? <Button size="sm" variant="outline" className="h-7 text-xs" disabled={lancar.isPending} onClick={() => lancar.mutate(i.id)}><CheckCircle className="mr-1 h-3 w-3" /> Já lancei</Button>
                     : <span className="text-xs font-medium text-emerald-700">✓ No Protheus</span>}
@@ -128,7 +128,7 @@ export default function FinancialPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Financeiro</h1>
           <p className="text-sm text-muted-foreground">{billed === 'true' ? `${data?.total || 0} caso(s) faturado(s)` : billed === 'all' ? `${data?.total || 0} caso(s) no workflow financeiro` : `${data?.total || 0} caso(s) a faturar`} · o botão “Protheus” copia os dados do caso para lançar</p>
@@ -159,36 +159,36 @@ export default function FinancialPage() {
           {isLoading ? <div className="py-10 text-center text-sm text-muted-foreground">Carregando...</div> :
           cases.length === 0 ? <div className="py-10 text-center text-sm text-muted-foreground">Nenhum caso encontrado</div> : (
             <div className="divide-y">
-              <div className="grid grid-cols-12 gap-4 px-6 py-3 text-xs font-medium text-muted-foreground uppercase bg-gray-50 rounded-t-xl">
-                <div className="col-span-1">Caixa</div>
-                <div className="col-span-2">Paciente</div>
-                <div className="col-span-2">Dentista</div>
-                <div className="col-span-2">Clínica / CNPJ</div>
-                <div className="col-span-1">Serviço</div>
-                <div className="col-span-1">Valor</div>
-                <div className="col-span-1">Pgto</div>
-                <div className="col-span-1">NF</div>
-                <div className="col-span-1">Ação</div>
+              <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 text-xs font-medium text-muted-foreground uppercase bg-gray-50 rounded-t-xl">
+                <div className="md:col-span-1">Caixa</div>
+                <div className="md:col-span-2">Paciente</div>
+                <div className="md:col-span-2">Dentista</div>
+                <div className="md:col-span-2">Clínica / CNPJ</div>
+                <div className="md:col-span-1">Serviço</div>
+                <div className="md:col-span-1">Valor</div>
+                <div className="md:col-span-1">Pgto</div>
+                <div className="md:col-span-1">NF</div>
+                <div className="md:col-span-1">Ação</div>
               </div>
               {cases.map((c: any) => (
-                <div key={c.id} className="grid grid-cols-12 gap-4 px-6 py-3 items-center text-sm">
-                  <div className="col-span-1">
+                <div key={c.id} className="grid grid-cols-2 gap-x-3 gap-y-2 px-4 py-3 md:grid-cols-12 md:gap-4 md:px-6 items-center text-sm">
+                  <div className="col-span-2 md:col-span-1">
                     <p className="font-bold text-primary">{c.patient?.boxNumber || 'sem caixa'}</p>
                     {(c.faturamentoDesde || c.approvedAt) && c.faturamentoPendente && !c.financial?.invoiceNumber && (() => { const d = diasUteis(c.faturamentoDesde || c.approvedAt); return <p className={`text-[11px] ${d >= 2 ? 'font-semibold text-rose-600' : 'text-muted-foreground'}`}>{d === 0 ? 'aprovado hoje' : `há ${d}d úteis`}</p> })()}
                     <button type="button" title="Copiar os dados para lançar no Protheus" onClick={() => { navigator.clipboard.writeText(textoProtheus(c, getDisplayAmount(c))); toast({ title: 'Copiado', description: 'Dados prontos para colar no Protheus.' }) }}
                       className="mt-1 inline-flex items-center gap-1 text-[11px] text-gray-500 hover:text-primary"><Copy className="h-3 w-3" /> Protheus</button>
                   </div>
-                  <div className="col-span-2">{c.patientName}</div>
-                  <div className="col-span-2">{c.dentist?.name}</div>
-                  <div className="col-span-2 text-muted-foreground text-xs"><p>{c.dentist?.clinic}</p><p>{c.dentist?.cnpj}</p></div>
-                  <div className="col-span-1 text-xs text-muted-foreground">{c.service?.name || '-'}</div>
-                  <div className="col-span-1 font-medium">
+                  <div className="col-span-1 md:col-span-2">{c.patientName}</div>
+                  <div className="col-span-1 md:col-span-2">{c.dentist?.name}</div>
+                  <div className="col-span-2 md:col-span-2 text-muted-foreground text-xs"><p>{c.dentist?.clinic}</p><p>{c.dentist?.cnpj}</p></div>
+                  <div className="col-span-1 md:col-span-1 text-xs text-muted-foreground">{c.service?.name || '-'}</div>
+                  <div className="col-span-1 md:col-span-1 font-medium">
                     {getDisplayAmount(c) !== null ? formatCurrency(getDisplayAmount(c)) : '-'}
                     <p className={`mt-1 text-[11px] leading-tight ${getAmountDetails(c).tone}`}>{getAmountDetails(c).text}</p>
                   </div>
-                  <div className="col-span-1"><StatusBadge status={c.payment?.status || 'PENDING'} /></div>
-                  <div className="col-span-1 text-xs">{c.financial?.invoiceNumber || <span className="text-muted-foreground">-</span>}</div>
-                  <div className="col-span-1">
+                  <div className="col-span-1 md:col-span-1"><StatusBadge status={c.payment?.status || 'PENDING'} /></div>
+                  <div className="col-span-1 md:col-span-1 text-xs"><span className="md:hidden text-muted-foreground">NF </span>{c.financial?.invoiceNumber || <span className="text-muted-foreground">-</span>}</div>
+                  <div className="col-span-2 md:col-span-1">
                     {!c.financial?.invoiceNumber ? (
                       <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => { setBillModal(c); setBillForm({ invoiceNumber: '', amount: getDisplayAmount(c) !== null ? String(getDisplayAmount(c)) : '', notes: '' }) }}>
                         <DollarSign className="w-3 h-3 mr-1" /> Faturar

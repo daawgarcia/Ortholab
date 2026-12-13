@@ -51,8 +51,8 @@ export default function NewCasePage() {
       <form onSubmit={handleSubmit(d => mutation.mutate(d))}>
         <Card>
           <CardHeader><CardTitle>Dados do Paciente</CardTitle></CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4">
-            <div className="col-span-2 space-y-2">
+          <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="sm:col-span-2 space-y-2">
               <Label>Nome do paciente *</Label>
               <Input placeholder="Nome completo" {...register('patientName', { required: 'Obrigatório' })} />
               {errors.patientName && <p className="text-xs text-destructive">{String(errors.patientName.message)}</p>}
@@ -69,7 +69,7 @@ export default function NewCasePage() {
                 <option value="F">Feminino</option>
               </select>
             </div>
-            <div className="col-span-2 space-y-2">
+            <div className="sm:col-span-2 space-y-2">
               <Label>Tipo de serviço</Label>
               <select className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" {...register('serviceId')}>
                 <option value="">Selecione um serviço</option>
@@ -78,11 +78,11 @@ export default function NewCasePage() {
                 ))}
               </select>
             </div>
-            <div className="col-span-2 space-y-2">
+            <div className="sm:col-span-2 space-y-2">
               <Label>Observações clínicas</Label>
               <textarea className="flex min-h-24 w-full rounded-md border border-input bg-background px-3 py-2 text-sm resize-none" placeholder="Informações relevantes para o planejamento..." {...register('notes')} />
             </div>
-            <div className="col-span-2 flex justify-end gap-3">
+            <div className="sm:col-span-2 flex justify-end gap-3">
               <Button type="button" variant="outline" onClick={() => navigate(-1)}>Cancelar</Button>
               <Button type="submit" disabled={mutation.isPending}>
                 {mutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}

@@ -25,8 +25,9 @@ export function Dialog({ open = false, onOpenChange, children }: DialogProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-white rounded-xl shadow-lg max-w-lg w-full relative">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4"
+      onClick={e => { if (e.target === e.currentTarget) handleClose() }}>
+      <div className="bg-white rounded-t-2xl sm:rounded-xl shadow-lg max-w-lg w-full relative max-h-[92dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]">
         {React.Children.map(children, child => {
           if (!React.isValidElement(child)) return child
           return React.cloneElement(child as React.ReactElement<any>, { onClose: handleClose })
@@ -41,7 +42,7 @@ export function DialogTrigger({ asChild, children }: DialogTriggerProps) {
 }
 
 export function DialogContent({ children }: { children: React.ReactNode }) {
-  return <div className="p-6">{children}</div>
+  return <div className="p-4 sm:p-6">{children}</div>
 }
 
 export function DialogHeader({ children }: { children: React.ReactNode }) {

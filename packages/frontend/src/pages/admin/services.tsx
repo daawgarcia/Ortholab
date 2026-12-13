@@ -183,7 +183,7 @@ export default function AdminServicesPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Serviços e Preços</h1>
         <Button onClick={openCreate} className="gap-2"><Plus className="w-4 h-4" /> Novo Serviço</Button>
       </div>
@@ -211,7 +211,7 @@ export default function AdminServicesPage() {
                 </div>
               </div>
 
-              <div className={`grid gap-2 ${service.type === 'FULL' ? 'grid-cols-4' : service.type === 'AIR' ? 'grid-cols-2' : 'grid-cols-3'}`}>
+              <div className={`grid gap-2 ${service.type === 'FULL' ? 'grid-cols-2 sm:grid-cols-4' : service.type === 'AIR' ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'}`}>
                 <PriceCard label="À vista" value={service.latestPrices.cash} />
                 {service.type === 'AIR' ? (
                   <PriceCard label="2x" value={service.latestPrices.installment2} />
@@ -265,12 +265,12 @@ export default function AdminServicesPage() {
               <CardTitle>{modalTitle}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1 col-span-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1 sm:col-span-2">
                   <label className="text-xs font-medium">Nome do serviço</label>
                   <Input value={form.name} onChange={(event) => updateField('name', event.target.value)} />
                 </div>
-                <div className="space-y-1 col-span-2">
+                <div className="space-y-1 sm:col-span-2">
                   <label className="text-xs font-medium">Descrição</label>
                   <Input value={form.description} onChange={(event) => updateField('description', event.target.value)} />
                 </div>
@@ -314,7 +314,7 @@ export default function AdminServicesPage() {
                   <p className="text-sm font-semibold">Preços</p>
                   <p className="text-xs text-muted-foreground">EA AIR² aceita apenas à vista e 2x. Serviços padrão usam à vista, 6x e 12x. Apenas FULL pode ter 21x.</p>
                 </div>
-                <div className={`grid gap-3 ${isFull ? 'grid-cols-4' : isAir ? 'grid-cols-2' : 'grid-cols-3'}`}>
+                <div className={`grid gap-3 ${isFull ? 'grid-cols-2 sm:grid-cols-4' : isAir ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'}`}>
                   <div className="space-y-1">
                     <label className="text-xs font-medium">À vista</label>
                     <Input value={form.prices.cash} onChange={(event) => updatePriceField('cash', event.target.value)} placeholder="0,00" />

@@ -29,20 +29,20 @@ export default function AdminSettingsPage() {
       <h1 className="text-2xl font-bold">Configurações</h1>
       <Card>
         <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Mail className="w-4 h-4" /> SMTP / E-mail</CardTitle></CardHeader>
-        <CardContent className="grid grid-cols-2 gap-4">
+        <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[['SMTP_HOST','Servidor SMTP'],['SMTP_PORT','Porta'],['SMTP_USER','Usuário'],['SMTP_PASS','Senha'],['SMTP_FROM','Remetente']].map(([k, l]) => (
             <div key={k} className="space-y-2"><Label>{l}</Label><Input placeholder={`ex: ${k}`} /></div>
           ))}
-          <div className="col-span-2 flex justify-end"><Button onClick={save}>Salvar SMTP</Button></div>
+          <div className="sm:col-span-2 flex justify-end"><Button onClick={save}>Salvar SMTP</Button></div>
         </CardContent>
       </Card>
       <Card>
         <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Link2 className="w-4 h-4" /> Integração TOTVS</CardTitle></CardHeader>
-        <CardContent className="grid grid-cols-2 gap-4">
+        <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[['TOTVS_BASE_URL','URL Base'],['TOTVS_API_KEY','API Key'],['TOTVS_WEBHOOK_SECRET','Webhook Secret']].map(([k, l]) => (
-            <div key={k} className="col-span-2 space-y-2"><Label>{l}</Label><Input placeholder={k} /></div>
+            <div key={k} className="sm:col-span-2 space-y-2"><Label>{l}</Label><Input placeholder={k} /></div>
           ))}
-          <div className="col-span-2 flex justify-end"><Button onClick={save}>Salvar TOTVS</Button></div>
+          <div className="sm:col-span-2 flex justify-end"><Button onClick={save}>Salvar TOTVS</Button></div>
         </CardContent>
       </Card>
       <Card>

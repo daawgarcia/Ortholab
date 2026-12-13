@@ -279,7 +279,7 @@ function WorkflowTab({ cases, patientId }: { cases: any[]; patientId: string }) 
               {caseData && (
                 <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)] lg:items-start">
                   <div className="border rounded-lg overflow-hidden bg-white shadow-sm">
-                    <div className="px-4 py-3 border-b bg-gray-50 flex items-center justify-between">
+                    <div className="px-4 py-3 border-b bg-gray-50 flex flex-wrap items-center justify-between gap-2">
                       <p className="text-sm font-semibold text-gray-700">Pipeline <span className="font-normal text-gray-400">· caso nº {caseData.caseNumber}</span></p>
                       <StatusBadge status={caseData.status} />
                     </div>
@@ -384,7 +384,7 @@ function WorkflowTab({ cases, patientId }: { cases: any[]; patientId: string }) 
                               {allowedInstallments.map(option => <option key={option} value={option}>{option}</option>)}
                             </select>
                           </div>
-                          <div className="flex items-center gap-6">
+                          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                             <label className="flex items-center gap-1.5 text-sm cursor-pointer">
                               <input type="checkbox" checked={!!billingForm.dropoutInsurance} onChange={e => setBillingForm((f: any) => ({ ...f, dropoutInsurance: e.target.checked }))} className="accent-primary" />
                               Seguro de Abandono
@@ -760,7 +760,7 @@ function CheckagemVirtual3DTab({ patientId, cases }: { patientId: string; cases:
         <div className="space-y-5">
           {videosTrabalho.map((f: any) => (
             <div key={f.id} className="border rounded-xl overflow-hidden bg-white shadow-sm">
-              <div className="px-4 py-3 border-b bg-gray-50 flex items-center justify-between">
+              <div className="px-4 py-3 border-b bg-gray-50 flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-semibold">{f.filename}</p>
                 <p className="text-xs text-gray-400">{new Date(f.createdAt).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })}</p>
               </div>
@@ -776,7 +776,7 @@ function CheckagemVirtual3DTab({ patientId, cases }: { patientId: string; cases:
         <div className="space-y-5">
           {videos.map((video: any) => (
             <div key={video.id} className="border rounded-xl overflow-hidden bg-white shadow-sm">
-              <div className="px-4 py-3 border-b bg-gray-50 flex items-center justify-between">
+              <div className="px-4 py-3 border-b bg-gray-50 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-sm font-semibold">{video.title}</p>
                   <p className="text-xs text-gray-400">
@@ -831,7 +831,7 @@ function FormsTab({ patientId }: { patientId: string }) {
 function FormSection({ title, items, onAdd }: { title: string; items: any[]; onAdd: () => void }) {
   return (
     <div className="border rounded-lg bg-white shadow-sm overflow-hidden">
-      <div className="px-5 py-3 border-b bg-gray-50 flex items-center justify-between">
+      <div className="px-4 sm:px-5 py-3 border-b bg-gray-50 flex items-center justify-between">
         <p className="text-sm font-semibold text-gray-700">{title}</p>
         <Button size="sm" variant="outline" onClick={onAdd} className="gap-1"><Plus className="w-3 h-3" /> Nova Ficha</Button>
       </div>
@@ -862,7 +862,7 @@ function ClinicalRecordsTab({ patientId }: { patientId: string }) {
       <div className="border rounded-lg bg-white shadow-sm divide-y">
         {records.map((r: any) => (
           <div key={r.id} className="px-5 py-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="text-sm font-medium">{new Date(r.consultationAt).toLocaleDateString('pt-BR')}</span>
               <span className="text-xs text-gray-400">{r.dentist?.name}</span>
             </div>
@@ -985,7 +985,7 @@ export default function PatientDetailPage() {
     : caseForServiceBadge?.service?.name || caseForServiceBadge?.service?.type || ''
 
   return (
-    <div className="p-6 space-y-5 max-w-6xl mx-auto">
+    <div className="lg:p-6 space-y-4 sm:space-y-5 max-w-6xl mx-auto">
       {canRenderImportantNotesPopup && importantNotesOpen && (
         <Dialog open={importantNotesOpen} onOpenChange={setImportantNotesOpen}>
           <DialogContent>
@@ -999,12 +999,12 @@ export default function PatientDetailPage() {
         </Dialog>
       )}
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button onClick={() => navigate('/patients')} className="text-gray-400 hover:text-gray-600">
           <ChevronLeft className="w-5 h-5" />
         </button>
-        <div>
-          <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2 flex-wrap">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-lg sm:text-xl font-bold text-gray-900 flex items-center gap-2 flex-wrap">
             <span className="font-mono text-primary">{caixaFmt(patient.boxNumber)}</span>
             <span className="text-gray-300">–</span>
             <span>{patient.name}</span>
@@ -1012,7 +1012,7 @@ export default function PatientDetailPage() {
           </h1>
           <p className="text-sm text-gray-400">{patient.dentist?.name}{patient.dentist?.clinic ? ` · ${patient.dentist.clinic}` : ''}</p>
         </div>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 sm:gap-3">
           <SaldoSeriesSelo patientId={id!} />
           <Button size="sm" variant="outline" onClick={() => navigate(`/patients/${id}/edit`)}>Editar</Button>
         </div>
@@ -1024,7 +1024,7 @@ export default function PatientDetailPage() {
             <p className="text-sm font-semibold text-gray-800">Ações administrativas</p>
             <p className="text-xs text-gray-500">Você pode transferir este paciente para outro dentista ou apagar o cadastro junto com os arquivos e histórico relacionados.</p>
             <div className="flex flex-col sm:flex-row gap-2">
-              <select value={transferDentistId} onChange={(e) => setTransferDentistId(e.target.value)} className="border rounded-md px-3 py-2 text-sm text-gray-700 bg-white min-w-[260px]">
+              <select value={transferDentistId} onChange={(e) => setTransferDentistId(e.target.value)} className="border rounded-md px-3 py-2 text-sm text-gray-700 bg-white sm:min-w-[260px]">
                 <option value="">Selecione o dentista de destino</option>
                 {availableDentists.map((dentist: any) => (
                   <option key={dentist.id} value={dentist.id}>{dentist.name}{dentist.clinic ? ` - ${dentist.clinic}` : ''}</option>
@@ -1044,7 +1044,7 @@ export default function PatientDetailPage() {
         </div>
       )}
 
-      <div className="border-b flex flex-wrap gap-x-1">
+      <div className="border-b flex gap-x-1 overflow-x-auto -mx-3 px-3 sm:mx-0 sm:px-0 lg:flex-wrap lg:overflow-visible">
         {tabs.map(tab => (
           <button key={tab} onClick={() => setActiveTab(tab)}
             className={`px-3 py-2.5 text-[13px] font-medium whitespace-nowrap border-b-2 -mb-px transition-colors inline-flex items-center gap-1.5 ${activeTab === tab ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>

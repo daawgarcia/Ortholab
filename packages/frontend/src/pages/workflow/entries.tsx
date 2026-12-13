@@ -127,12 +127,12 @@ export function EntriesPage() {
     : entries
 
   return (
-    <div className="-m-6 p-4 h-[calc(100vh-4rem)] flex flex-col gap-3">
+    <div className="-m-3 sm:-m-4 lg:-m-6 p-3 sm:p-4 h-[calc(100dvh-3.5rem)] lg:h-[calc(100dvh-4rem)] flex flex-col gap-3">
       {/* Cabeçalho */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="mr-auto">
           <h1 className="text-xl font-semibold text-gray-900">Entradas</h1>
-          <p className="text-sm text-gray-500">Envios de dentistas aguardando abertura de workflow • mais antigos no topo</p>
+          <p className="hidden sm:block text-sm text-gray-500">Envios de dentistas aguardando abertura de workflow • mais antigos no topo</p>
         </div>
         <div className="flex gap-2">
           {[
@@ -140,25 +140,25 @@ export function EntriesPage() {
             { n: entries.filter(e => !e.boxNumber).length, label: 'Sem caixa', cls: 'text-amber-700' },
             { n: stats?.totalToday || 0, label: 'Hoje', cls: 'text-emerald-700' },
           ].map(c => (
-            <div key={c.label} className="rounded-lg bg-white ring-1 ring-gray-200 px-3 py-1.5 text-center min-w-[84px]">
+            <div key={c.label} className="rounded-lg bg-white ring-1 ring-gray-200 px-2 sm:px-3 py-1.5 text-center min-w-[72px] sm:min-w-[84px]">
               <p className={`text-lg font-semibold leading-tight tabular-nums ${c.cls}`}>{c.n}</p>
               <p className="text-[11px] text-gray-500">{c.label}</p>
             </div>
           ))}
         </div>
-        <div className="relative">
+        <div className="relative w-full sm:w-auto">
           <Search className="w-4 h-4 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             value={busca}
             onChange={e => setBusca(e.target.value)}
             placeholder="Paciente, dentista ou caixa"
-            className="h-9 w-60 rounded-md border border-gray-200 bg-white pl-8 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary/30"
+            className="h-9 w-full sm:w-60 rounded-md border border-gray-200 bg-white pl-8 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary/30"
           />
         </div>
       </div>
 
       {/* Tabela */}
-      <div className="flex-1 min-h-0 overflow-auto rounded-xl bg-white ring-1 ring-gray-200">
+      <div className="flex-1 min-h-0 overflow-auto rounded-xl bg-white ring-1 ring-gray-200 [&>table]:min-w-[720px] lg:[&>table]:min-w-0">
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-10 bg-gray-50/95 backdrop-blur border-b">
             <tr className="text-left text-[11px] font-semibold uppercase tracking-wide text-gray-500">

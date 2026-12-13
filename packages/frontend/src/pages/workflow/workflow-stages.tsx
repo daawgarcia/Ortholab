@@ -183,7 +183,7 @@ function ShipRow({ c, onShipped }: { c: any; onShipped: () => void }) {
       {open && (
         <div className="px-5 py-4 bg-green-50 border-t border-green-100 space-y-3">
           <p className="text-sm font-medium text-green-800">Registrar postagem — {label}</p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="text-xs text-gray-500 block mb-1">Código de rastreio *</label>
               <input

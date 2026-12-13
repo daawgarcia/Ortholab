@@ -45,7 +45,7 @@ function CreateUserModal({ onClose, onSuccess }: { onClose: () => void; onSucces
           </button>
         </div>
         <div className="p-6 space-y-5">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <Label>Nome completo *</Label>
               <Input className="mt-1" value={form.name} onChange={e => set('name', e.target.value)} placeholder="Nome" />
@@ -69,7 +69,7 @@ function CreateUserModal({ onClose, onSuccess }: { onClose: () => void; onSucces
           {(form.role === 'DENTIST') && (
             <div className="border-t pt-4 space-y-4">
               <p className="text-sm font-medium text-gray-700">Dados profissionais</p>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <Label>CRO</Label>
                   <Input className="mt-1" value={form.cro} onChange={e => set('cro', e.target.value)} placeholder="CRO-SP 000000" />
@@ -86,7 +86,7 @@ function CreateUserModal({ onClose, onSuccess }: { onClose: () => void; onSucces
                   <Label>Telefone</Label>
                   <Input className="mt-1" value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="(11) 99999-9999" />
                 </div>
-                <div className="col-span-2">
+                <div className="sm:col-span-2">
                   <Label>Endereço</Label>
                   <Input className="mt-1" value={form.address} onChange={e => set('address', e.target.value)} placeholder="Rua, número, complemento" />
                 </div>
@@ -98,7 +98,7 @@ function CreateUserModal({ onClose, onSuccess }: { onClose: () => void; onSucces
                   <Label>Estado</Label>
                   <Input className="mt-1" value={form.state} onChange={e => set('state', e.target.value)} placeholder="SP" />
                 </div>
-                <label className="col-span-2 flex items-center gap-2 rounded-md border border-dashed px-3 py-2 text-sm text-gray-700">
+                <label className="sm:col-span-2 flex items-center gap-2 rounded-md border border-dashed px-3 py-2 text-sm text-gray-700">
                   <input
                     type="checkbox"
                     checked={form.firstCaseCouponEligible}
@@ -168,7 +168,7 @@ export default function AdminUsersPage() {
         />
       )}
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Usuários</h1>
         <Button onClick={() => setShowCreate(true)} className="gap-2">
           <Plus className="w-4 h-4" /> Novo Usuário
@@ -193,23 +193,23 @@ export default function AdminUsersPage() {
       <Card>
         <CardContent className="p-0">
           <div className="divide-y">
-            <div className="grid grid-cols-12 gap-4 px-6 py-3 text-xs font-medium text-muted-foreground uppercase bg-gray-50 rounded-t-xl">
-              <div className="col-span-3">Nome</div>
-              <div className="col-span-3">E-mail</div>
-              <div className="col-span-1">Perfil</div>
-              <div className="col-span-2">Clínica / CRO</div>
-              <div className="col-span-1">Status</div>
-              <div className="col-span-1">Cadastro</div>
-              <div className="col-span-1">Ações</div>
+            <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 text-xs font-medium text-muted-foreground uppercase bg-gray-50 rounded-t-xl">
+              <div className="md:col-span-3">Nome</div>
+              <div className="md:col-span-3">E-mail</div>
+              <div className="md:col-span-1">Perfil</div>
+              <div className="md:col-span-2">Clínica / CRO</div>
+              <div className="md:col-span-1">Status</div>
+              <div className="md:col-span-1">Cadastro</div>
+              <div className="md:col-span-1">Ações</div>
             </div>
             {users.length === 0 && (
               <div className="px-6 py-10 text-center text-gray-400 text-sm">Nenhum usuário encontrado</div>
             )}
             {users.map((u: any) => (
-              <div key={u.id} className="grid grid-cols-12 gap-4 px-6 py-3 items-center text-sm">
-                <div className="col-span-3 font-medium">{u.name}</div>
-                <div className="col-span-3 text-muted-foreground text-xs">{u.email}</div>
-                <div className="col-span-1">
+              <div key={u.id} className="grid grid-cols-2 gap-x-3 gap-y-2 px-4 py-3 md:grid-cols-12 md:gap-4 md:px-6 items-center text-sm">
+                <div className="col-span-2 md:col-span-3 font-medium">{u.name}</div>
+                <div className="col-span-2 md:col-span-3 text-muted-foreground text-xs">{u.email}</div>
+                <div className="col-span-1 md:col-span-1">
                   <select
                     className="w-full text-xs border border-input rounded px-2 py-1"
                     value={u.role}
@@ -218,7 +218,7 @@ export default function AdminUsersPage() {
                     {ROLES.map(r => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
                   </select>
                 </div>
-                <div className="col-span-2 text-xs text-muted-foreground">
+                <div className="col-span-1 md:col-span-2 text-xs text-muted-foreground">
                   {u.clinic && <p>{u.clinic}</p>}
                   {u.cro && <p className="text-gray-400">CRO: {u.cro}</p>}
                   {u.role === 'DENTIST' && u.firstCaseCouponEligible && <p className="text-amber-700">Elegível PRIMEIROCASO</p>}
@@ -241,9 +241,9 @@ export default function AdminUsersPage() {
                   )}
                   {u.role === 'SELLER' && <p className="mt-1 text-[11px] text-gray-400">Vendas: vê todos os workflows</p>}
                 </div>
-                <div className="col-span-1"><StatusBadge status={u.status} /></div>
-                <div className="col-span-1 text-xs text-muted-foreground">{formatDate(u.createdAt)}</div>
-                <div className="col-span-1 flex gap-1">
+                <div className="col-span-1 md:col-span-1"><StatusBadge status={u.status} /></div>
+                <div className="col-span-1 md:col-span-1 text-xs text-muted-foreground">{formatDate(u.createdAt)}</div>
+                <div className="col-span-2 md:col-span-1 flex gap-1">
                   {u.role === 'DENTIST' && (
                     <Button
                       size="sm"

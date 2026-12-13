@@ -94,9 +94,9 @@ export function AprovacaoRapida({ caso }: { caso: any }) {
                 </div>
               </div>
               <div className="rounded-lg bg-gray-50 p-3 text-sm space-y-1">
-                {cont.excedentes > 0 && <div className="flex justify-between"><span>Alinhadores além do contratado ({cont.excedentes})</span><span>{brl(cont.valorExtra)}</span></div>}
-                {cont.frete && <div className="flex justify-between"><span>Frete — {cont.frete.origem}</span><span>{cont.frete.valor === null ? 'a combinar' : brl(cont.frete.valor)}</span></div>}
-                <div className="flex justify-between border-t pt-1 text-base font-bold text-gray-900"><span>Total</span><span>{brl(cont.total)}</span></div>
+                {cont.excedentes > 0 && <div className="flex justify-between gap-3"><span>Alinhadores além do contratado ({cont.excedentes})</span><span>{brl(cont.valorExtra)}</span></div>}
+                {cont.frete && <div className="flex justify-between gap-3"><span>Frete — {cont.frete.origem}</span><span>{cont.frete.valor === null ? 'a combinar' : brl(cont.frete.valor)}</span></div>}
+                <div className="flex justify-between gap-3 border-t pt-1 text-base font-bold text-gray-900"><span>Total</span><span>{brl(cont.total)}</span></div>
               </div>
             </div>
           )}
@@ -160,12 +160,12 @@ export function AprovacaoRapida({ caso }: { caso: any }) {
 
           {!semCobranca && escolhida && !escolhida.erro && (
             <div className="rounded-lg bg-gray-50 p-3 text-sm space-y-1">
-              <div className="flex justify-between"><span>{escolhida.servico.nome} {escolhida.parcelas !== '1x' ? `(${escolhida.parcelas})` : ''}</span><span>{brl(escolhida.valorCheio)}</span></div>
-              {escolhida.descontoProgressivo > 0 && <div className="flex justify-between text-emerald-700"><span>Desconto progressivo ({escolhida.casoNoMes}º caso do mês, -{escolhida.descontoProgressivo}%)</span><span>-{brl(escolhida.valorCheio - escolhida.valorComDesconto)}</span></div>}
-              {escolhida.guiasAttachment && <div className="flex justify-between"><span>Guias de attachment ({escolhida.guiasAttachment.quantidade})</span><span>{brl(escolhida.guiasAttachment.valor)}</span></div>}
-              {escolhida.taxaChecagem > 0 && <div className="flex justify-between text-rose-700"><span>Checagem 3D (aprovação após 30 dias)</span><span>{brl(escolhida.taxaChecagem)}</span></div>}
-              <div className="flex justify-between"><span>Frete — {escolhida.frete.origem}</span><span>{escolhida.frete.valor === null ? 'a combinar' : brl(escolhida.frete.valor)}</span></div>
-              <div className="flex justify-between border-t pt-1 text-base font-bold text-gray-900"><span>Total</span><span>{brl(escolhida.total)}</span></div>
+              <div className="flex justify-between gap-3"><span>{escolhida.servico.nome} {escolhida.parcelas !== '1x' ? `(${escolhida.parcelas})` : ''}</span><span>{brl(escolhida.valorCheio)}</span></div>
+              {escolhida.descontoProgressivo > 0 && <div className="flex justify-between gap-3 text-emerald-700"><span>Desconto progressivo ({escolhida.casoNoMes}º caso do mês, -{escolhida.descontoProgressivo}%)</span><span>-{brl(escolhida.valorCheio - escolhida.valorComDesconto)}</span></div>}
+              {escolhida.guiasAttachment && <div className="flex justify-between gap-3"><span>Guias de attachment ({escolhida.guiasAttachment.quantidade})</span><span>{brl(escolhida.guiasAttachment.valor)}</span></div>}
+              {escolhida.taxaChecagem > 0 && <div className="flex justify-between gap-3 text-rose-700"><span>Checagem 3D (aprovação após 30 dias)</span><span>{brl(escolhida.taxaChecagem)}</span></div>}
+              <div className="flex justify-between gap-3"><span>Frete — {escolhida.frete.origem}</span><span>{escolhida.frete.valor === null ? 'a combinar' : brl(escolhida.frete.valor)}</span></div>
+              <div className="flex justify-between gap-3 border-t pt-1 text-base font-bold text-gray-900"><span>Total</span><span>{brl(escolhida.total)}</span></div>
             </div>
           )}
 

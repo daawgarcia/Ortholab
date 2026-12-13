@@ -71,7 +71,7 @@ function VideoFormModal({ initial, onSave, onClose }: {
             <textarea className="w-full border rounded-lg px-3 py-2 text-sm resize-none" rows={3} value={form.description || ''}
               onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Descrição opcional..." />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="text-xs text-gray-500 mb-1 block">Categoria</label>
               <select className="w-full border rounded-lg px-3 py-2 text-sm" value={form.category}
@@ -142,7 +142,7 @@ export default function AdminVideosPage() {
         <VideoFormModal initial={editItem} onSave={d => updateMut.mutate({ id: editItem.id, data: d })} onClose={() => setEditItem(null)} />
       )}
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Gerenciar Vídeos</h1>
           <p className="text-gray-500 text-sm mt-1">Vídeo Aulas e Webinars disponíveis para os dentistas</p>
@@ -163,7 +163,7 @@ export default function AdminVideosPage() {
         {!filtered.length ? (
           <div className="p-8 text-center text-gray-400 text-sm">Nenhum vídeo cadastrado</div>
         ) : (
-          <table className="w-full text-sm">
+          <div className="tabela-rolavel"><table className="w-full text-sm">
             <thead><tr className="text-left text-xs text-gray-500 border-b bg-gray-50">
               <th className="px-5 py-3">Título</th>
               <th className="px-5 py-3">Categoria</th>
@@ -203,7 +203,7 @@ export default function AdminVideosPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
     </div>

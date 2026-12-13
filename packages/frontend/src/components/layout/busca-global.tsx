@@ -83,12 +83,13 @@ export function BuscaGlobal() {
         onFocus={() => setAberto(true)}
         onKeyDown={onKeyDown}
         placeholder={placeholder}
-        className="h-10 w-full rounded-lg border border-gray-200 bg-gray-50 pl-9 pr-16 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-primary/30"
+        enterKeyHint="search"
+        className="h-10 w-full rounded-lg border border-gray-200 bg-gray-50 pl-9 pr-3 sm:pr-16 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-primary/30"
       />
-      <span className="absolute right-3 top-1/2 -translate-y-1/2 rounded border bg-white px-1.5 text-[10px] text-gray-400">Ctrl K</span>
+      <span className="hidden sm:inline absolute right-3 top-1/2 -translate-y-1/2 rounded border bg-white px-1.5 text-[10px] text-gray-400">Ctrl K</span>
 
       {aberto && termo.length >= 2 && (
-        <div className="absolute z-50 mt-1 w-full overflow-hidden rounded-xl border bg-white shadow-xl">
+        <div className="fixed inset-x-2 top-14 z-50 max-h-[70dvh] overflow-y-auto rounded-xl border bg-white shadow-xl sm:absolute sm:inset-x-auto sm:top-auto sm:mt-1 sm:w-full sm:max-h-[75vh]">
           {isFetching && !data && (
             <div className="flex items-center gap-2 p-4 text-sm text-gray-500"><Loader2 className="w-4 h-4 animate-spin" /> Buscando…</div>
           )}

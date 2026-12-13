@@ -61,7 +61,7 @@ export default function AdminPixPaymentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Pagamentos PIX</h1>
         <Button variant="outline" size="sm" onClick={load} disabled={loading}>
           <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
@@ -77,7 +77,7 @@ export default function AdminPixPaymentsPage() {
           ) : payments.length === 0 ? (
             <p className="text-sm text-muted-foreground">Nenhum pagamento PIX encontrado.</p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="tabela-rolavel">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b text-left text-muted-foreground">

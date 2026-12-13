@@ -37,7 +37,7 @@ export default function DentistsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Dentistas</h1>
           <p className="text-sm text-muted-foreground mt-0.5">{data?.total ?? 0} dentista(s) cadastrado(s)</p>

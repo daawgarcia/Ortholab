@@ -99,7 +99,7 @@ export default function AdminPushPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Push Notifications</h1>
         <div className="flex gap-2">
           <Button
@@ -180,7 +180,7 @@ export default function AdminPushPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-xs font-medium">Nível</label>
                   <select

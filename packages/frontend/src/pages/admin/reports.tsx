@@ -49,7 +49,7 @@ export function ReportsPage() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
             <FileText className="w-6 h-6" />
@@ -74,7 +74,7 @@ export function ReportsPage() {
       </div>
 
       <Tabs defaultValue="shipped">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 h-auto gap-1">
           <TabsTrigger value="shipped" className="gap-1">
             <Truck className="w-4 h-4" />
             Casos Enviados

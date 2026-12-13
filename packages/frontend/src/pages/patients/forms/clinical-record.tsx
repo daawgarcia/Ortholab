@@ -126,7 +126,7 @@ export default function NewClinicalRecordPage() {
 
         <div className="grid grid-cols-[200px_1fr] items-start gap-4 px-5 py-3">
           <span className="text-sm text-gray-700 pt-0.5">Atividades</span>
-          <div className="grid grid-cols-2 gap-1.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             {ACTIVITIES.map(act => (
               <label key={act} className="flex items-center gap-2 cursor-pointer">
                 <input

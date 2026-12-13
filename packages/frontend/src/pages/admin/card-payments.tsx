@@ -56,7 +56,7 @@ export function AdminCardPaymentsPage() {
 
   return (
     <div className="p-6 space-y-6 max-w-6xl mx-auto">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
             <CreditCard className="w-6 h-6" />
@@ -131,7 +131,7 @@ export function AdminCardPaymentsPage() {
               <p>Nenhum pagamento encontrado</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="tabela-rolavel">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b text-left text-xs text-gray-500 uppercase tracking-wide">

@@ -76,3 +76,15 @@
 .sidebar-gradient, .sidebar-gradient * { scrollbar-color: rgb(255 255 255 / 0.18) transparent; }
 .sidebar-gradient *::-webkit-scrollbar-thumb { background-color: rgb(255 255 255 / 0.15); }
 .sidebar-gradient *::-webkit-scrollbar-thumb:hover { background-color: rgb(255 255 255 / 0.3); }
+
+/* ===== Celular e tablet ===== */
+html { -webkit-text-size-adjust: 100%; }
+body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+/* no iPhone, campos com fonte menor que 16px fazem a tela dar zoom ao tocar */
+@media (max-width: 639px) {
+  input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px !important; }
+}
+/* tabelas largas rolam de lado dentro do próprio quadro, sem quebrar a tela */
+.tabela-rolavel { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tabela-rolavel > table { min-width: 640px; }
+@media (min-width: 1024px) { .tabela-rolavel > table { min-width: 0; } }

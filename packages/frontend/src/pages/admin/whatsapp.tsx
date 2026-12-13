@@ -135,7 +135,7 @@ export function AdminWhatsAppPage() {
 
   return (
     <div className="p-6 space-y-6 max-w-4xl mx-auto">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
             <Smartphone className="w-6 h-6" />
@@ -173,7 +173,7 @@ export function AdminWhatsAppPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {([
                 ['Status', isConnected ? 'CONECTADO' : 'DESCONECTADO'],
                 ['Estado WAHA', status?.sessionState || 'N/A'],

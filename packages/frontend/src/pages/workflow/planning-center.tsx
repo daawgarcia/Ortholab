@@ -100,19 +100,19 @@ export default function PlanningCenterPage() {
 
   return (
     // ocupa exatamente a área visível: só as colunas rolam por dentro
-    <div className="-m-6 p-4 h-[calc(100vh-4rem)] flex flex-col gap-3">
-      <div className="flex items-center gap-3">
+    <div className="-m-3 sm:-m-4 lg:-m-6 p-3 sm:p-4 h-[calc(100dvh-3.5rem)] lg:h-[calc(100dvh-4rem)] flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
         <div className="mr-auto flex items-baseline gap-3">
           <h1 className="text-xl font-semibold text-gray-900">Planning Center</h1>
           <span className="text-sm text-gray-500">{isLoading ? 'carregando…' : `${total} casos`}</span>
         </div>
-        <div className="relative">
+        <div className="relative order-last w-full sm:order-none sm:w-auto">
           <Search className="w-4 h-4 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             value={busca}
             onChange={e => setBusca(e.target.value)}
             placeholder="Paciente, dentista ou caixa"
-            className="h-8 w-64 rounded-md border border-gray-200 bg-white pl-8 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary/30"
+            className="h-9 sm:h-8 w-full sm:w-64 rounded-md border border-gray-200 bg-white pl-8 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary/30"
           />
         </div>
         <Button variant="ghost" size="sm" onClick={() => refetch()} title="Atualizar" className="h-8 w-8 p-0">
@@ -123,18 +123,19 @@ export default function PlanningCenterPage() {
         </Button>
       </div>
 
-      <p className="-mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-gray-500">
+      <p className="-mt-1 hidden sm:flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-gray-500">
         <span><span className="inline-block h-2.5 w-2.5 rounded-sm bg-rose-200 align-middle mr-1" />mais de 2 dias úteis na etapa</span>
         <span><span className="inline-block h-2.5 w-2.5 rounded-sm bg-amber-200 align-middle mr-1" />caso a alterar</span>
         <span>Aguardando aprovação: vermelho a partir de 30 dias corridos (cobra a checagem)</span>
         <span>Dias úteis sem fim de semana e feriados</span>
       </p>
 
-      <div className="flex-1 min-h-0 grid grid-cols-5 gap-3">
+      {/* computador: 5 colunas lado a lado; celular/tablet: colunas deslizam de lado */}
+      <div className="flex-1 min-h-0 flex gap-3 overflow-x-auto snap-x snap-mandatory -mx-3 px-3 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-5 lg:overflow-visible">
         {COLUMNS.map(col => {
           const lista = filtrado?.[col.key] || []
           return (
-            <section key={col.key} className="min-w-0 min-h-0 flex flex-col rounded-xl bg-white ring-1 ring-gray-200 overflow-hidden">
+            <section key={col.key} className="w-[85vw] max-w-sm shrink-0 snap-start lg:w-auto lg:max-w-none lg:shrink min-w-0 min-h-0 flex flex-col rounded-xl bg-white ring-1 ring-gray-200 overflow-hidden">
               <header className={`flex items-center gap-2 px-3 py-2.5 border-b bg-gradient-to-b ${col.head} to-white`}>
                 <span className={`h-2 w-2 rounded-full shrink-0 ${col.dot}`} />
                 <h2 className="text-[13px] font-semibold text-gray-800 truncate">{col.label}</h2>
@@ -176,7 +177,7 @@ export default function PlanningCenterPage() {
                             : advanceMutation.mutate({ id: c.id })}
                           disabled={advanceMutation.isPending}
                           title="Avançar para a próxima etapa"
-                          className="absolute right-2 bottom-1.5 hidden group-hover:flex items-center gap-1 rounded-md bg-primary px-2 py-0.5 text-[11px] font-medium text-white shadow-sm"
+                          className="mx-3 mb-2 inline-flex lg:mx-0 lg:mb-0 lg:absolute lg:right-2 lg:bottom-1.5 lg:hidden lg:group-hover:flex items-center gap-1 rounded-md bg-primary px-2 py-0.5 text-[11px] font-medium text-white shadow-sm"
                         >
                           Avançar <ArrowRight className="w-3 h-3" />
                         </button>

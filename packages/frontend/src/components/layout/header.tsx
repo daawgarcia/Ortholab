@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useAuthStore } from '@/store/auth'
-import { Bell, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { Bell, LogOut, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useUiStore } from '@/store/ui'
 import { BuscaGlobal } from './busca-global'
 import { SeletorIdioma } from './seletor-idioma'
@@ -11,7 +11,7 @@ import { formatDateTime } from '@/lib/utils'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
 export function Header() {
-  const { sidebarHidden, toggleSidebar } = useUiStore()
+  const { sidebarHidden, toggleSidebar, setMenuMobile } = useUiStore()
   const { user, logout } = useAuthStore()
   const [showNotifs, setShowNotifs] = useState(false)
   const [selectedNotif, setSelectedNotif] = useState<any | null>(null)
@@ -46,16 +46,19 @@ export function Header() {
   }
 
   return (
-    <header className="h-16 border-b bg-white px-6 flex items-center justify-between shrink-0">
-      <Button variant="ghost" size="icon" onClick={toggleSidebar}
+    <header className="relative h-14 lg:h-16 border-b bg-white px-2 sm:px-4 lg:px-6 flex items-center gap-1 sm:gap-2 shrink-0">
+      <Button variant="ghost" size="icon" className="shrink-0 lg:hidden" onClick={() => setMenuMobile(true)} aria-label="Abrir menu">
+        <Menu className="w-5 h-5" />
+      </Button>
+      <Button variant="ghost" size="icon" className="hidden shrink-0 lg:inline-flex" onClick={toggleSidebar}
         title={sidebarHidden ? 'Mostrar menu' : 'Ocultar menu (mais espaço na tela)'}>
         {sidebarHidden ? <PanelLeftOpen className="w-5 h-5" /> : <PanelLeftClose className="w-5 h-5" />}
       </Button>
-      <div className="flex-1 flex justify-center px-4"><BuscaGlobal /></div>
-      <div className="flex items-center gap-3">
+      <div className="flex-1 min-w-0 flex justify-center sm:px-4"><BuscaGlobal /></div>
+      <div className="flex shrink-0 items-center gap-1 sm:gap-3">
         <SeletorIdioma />
-        <div className="relative">
-          <Button variant="ghost" size="icon" onClick={() => setShowNotifs(!showNotifs)}>
+        <div className="sm:relative">
+          <Button variant="ghost" size="icon" className="relative" onClick={() => setShowNotifs(!showNotifs)} aria-label="Notificações">
             <Bell className="w-5 h-5" />
             {unread > 0 && (
               <span className="absolute -top-1 -right-1 w-5 h-5 bg-primary text-white text-xs rounded-full flex items-center justify-center font-bold">
@@ -64,8 +67,8 @@ export function Header() {
             )}
           </Button>
           {showNotifs && (
-            <div className="absolute right-0 top-12 w-96 bg-white rounded-xl border shadow-xl z-50 overflow-hidden">
-              <div className="p-4 border-b flex items-center justify-between">
+            <div className="absolute inset-x-2 top-full mt-1 sm:inset-x-auto sm:right-0 sm:top-12 sm:mt-0 sm:w-96 bg-white rounded-xl border shadow-xl z-50 overflow-hidden">
+              <div className="p-4 border-b flex flex-wrap items-center justify-between gap-2">
                 <p className="font-semibold text-sm">Notificações</p>
                 <div className="flex items-center gap-3">
                   {unread > 0 && (
@@ -78,7 +81,7 @@ export function Header() {
                   )}
                 </div>
               </div>
-              <div className="max-h-80 overflow-y-auto divide-y">
+              <div className="max-h-[60dvh] sm:max-h-80 overflow-y-auto divide-y">
                 {(!data?.notifications || data.notifications.length === 0) && (
                   <p className="p-4 text-sm text-muted-foreground text-center">Nenhuma notificação</p>
                 )}
@@ -94,7 +97,7 @@ export function Header() {
             </div>
           )}
         </div>
-        <Button variant="ghost" size="icon" onClick={logout}>
+        <Button variant="ghost" size="icon" className="hidden sm:inline-flex" onClick={logout} title="Sair">
           <LogOut className="w-5 h-5" />
         </Button>
       </div>

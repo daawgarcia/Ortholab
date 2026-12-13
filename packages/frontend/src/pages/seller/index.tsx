@@ -26,7 +26,7 @@ export default function SellerPage() {
         <p className="text-sm text-muted-foreground">{clients.length} cliente{clients.length !== 1 ? 's' : ''} na carteira</p>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {clients.slice(0, 6).map((c: any) => (
           <Card key={c.id}>
             <CardContent className="p-4">

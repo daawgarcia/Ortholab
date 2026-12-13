@@ -63,8 +63,8 @@ export default function RegisterPage() {
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="col-span-2 space-y-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="sm:col-span-2 space-y-2">
               <Label>Nome completo</Label>
               <Input placeholder="Dr. João Silva" {...register('name')} />
               {errors.name && <p className="text-xs text-destructive">{String(errors.name.message)}</p>}
@@ -79,17 +79,17 @@ export default function RegisterPage() {
               <Input placeholder="(11) 99999-9999" {...register('phone')} />
               {errors.phone && <p className="text-xs text-destructive">{String(errors.phone.message)}</p>}
             </div>
-            <div className="col-span-2 space-y-2">
+            <div className="sm:col-span-2 space-y-2">
               <Label>Clínica</Label>
               <Input placeholder="Clínica Odontológica..." {...register('clinic')} />
               {errors.clinic && <p className="text-xs text-destructive">{String(errors.clinic.message)}</p>}
             </div>
-            <div className="col-span-2 space-y-2">
+            <div className="sm:col-span-2 space-y-2">
               <Label>E-mail</Label>
               <Input type="email" placeholder="seu@email.com" {...register('email')} />
               {errors.email && <p className="text-xs text-destructive">{String(errors.email.message)}</p>}
             </div>
-            <div className="col-span-2 space-y-2">
+            <div className="sm:col-span-2 space-y-2">
               <Label>Senha</Label>
               <Input type="password" placeholder="Mínimo 8 caracteres" {...register('password')} />
               {errors.password && <p className="text-xs text-destructive">{String(errors.password.message)}</p>}

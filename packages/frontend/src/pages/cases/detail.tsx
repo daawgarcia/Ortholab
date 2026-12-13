@@ -177,7 +177,7 @@ export default function CaseDetailPage() {
 
   return (
     <div className="space-y-5 max-w-5xl">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" onClick={() => navigate(-1)}><ArrowLeft className="w-5 h-5" /></Button>
           <div>
@@ -228,17 +228,17 @@ export default function CaseDetailPage() {
       )}
       {!isDentist && <PacotePerdidoCard caseId={c.id} />}
 
-      <div className="grid grid-cols-3 gap-5">
-        <div className="col-span-2 space-y-5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div className="lg:col-span-2 space-y-5">
           <Card>
             <CardHeader><CardTitle className="text-base">Informações do Caso</CardTitle></CardHeader>
-            <CardContent className="grid grid-cols-2 gap-4 text-sm">
+            <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div><p className="text-muted-foreground text-xs">Dentista</p><p className="font-medium">{c.dentist?.name}</p></div>
               <div><p className="text-muted-foreground text-xs">Clínica</p><p className="font-medium">{c.dentist?.clinic || '-'}</p></div>
               <div><p className="text-muted-foreground text-xs">Data de nascimento</p><p className="font-medium">{c.patientDob ? formatDate(c.patientDob) : '-'}</p></div>
               <div><p className="text-muted-foreground text-xs">Gênero</p><p className="font-medium">{c.gender === 'M' || c.gender === 'male' ? 'Masculino' : c.gender === 'F' || c.gender === 'female' ? 'Feminino' : '-'}</p></div>
               <div><p className="text-muted-foreground text-xs">Serviço</p><p className="font-medium">{c.service?.name || '-'}</p></div>
-              {c.notes && <div className="col-span-2"><p className="text-muted-foreground text-xs">Observações</p><p className="font-medium">{c.notes}</p></div>}
+              {c.notes && <div className="sm:col-span-2"><p className="text-muted-foreground text-xs">Observações</p><p className="font-medium">{c.notes}</p></div>}
             </CardContent>
           </Card>
 
@@ -275,13 +275,13 @@ export default function CaseDetailPage() {
             <CardHeader><CardTitle className="text-base">Documentos ({c.documents?.length || 0})</CardTitle></CardHeader>
             <CardContent className="space-y-4">
               {(c.status === 'DRAFT' || isDentist) && (
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {docTypes.map(dt => (
                     <DocUploader key={dt.type} caseId={c.id} type={dt.type} label={dt.label} onDone={() => qc.invalidateQueries({ queryKey: ['case', id] })} />
                   ))}
                 </div>
               )}
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {c.documents?.map((doc: any) => (
                   <div key={doc.id} className="relative group rounded-lg overflow-hidden border bg-gray-50">
                     {doc.type.includes('PHOTO') || doc.type.includes('XRAY') ? (

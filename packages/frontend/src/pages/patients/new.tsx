@@ -85,8 +85,8 @@ export default function NewPatientPage() {
           <div className="px-5 py-3 border-b bg-gray-50">
             <p className="text-sm font-semibold text-gray-700">Novo paciente</p>
           </div>
-          <div className="p-5 grid grid-cols-2 gap-5">
-            <div className="col-span-2 grid grid-cols-[1fr_auto_auto] gap-5 items-end">
+          <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-5 items-end">
               <div>
                 <Label>Nome *</Label>
                 <Input {...register('name', { required: true })} placeholder="Nome completo" className="mt-1" />
@@ -110,7 +110,7 @@ export default function NewPatientPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-[1fr_auto] gap-5 items-end col-span-2">
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-5 items-end sm:col-span-2">
               {user?.role !== 'DENTIST' && dentistsData?.dentists ? (
                 <div>
                   <Label>Dentista *</Label>

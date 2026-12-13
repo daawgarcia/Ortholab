@@ -68,7 +68,7 @@ function Acessos() {
         <input type="date" value={ate} onChange={e => setAte(e.target.value)} className="h-9 rounded-md border px-2 text-sm" />
         <span className="ml-auto self-center text-sm text-gray-500">{data?.total ?? 0} registros</span>
       </div>
-      <div className="overflow-hidden rounded-xl bg-white ring-1 ring-gray-200">
+      <div className="tabela-rolavel rounded-xl bg-white ring-1 ring-gray-200">
         <table className="w-full text-sm">
           <thead className="border-b bg-gray-50 text-left text-[11px] uppercase tracking-wide text-gray-500">
             <tr><th className="px-4 py-2">Quando</th><th className="px-4 py-2">Usuário</th><th className="px-4 py-2">Ação</th><th className="px-4 py-2">Paciente / recurso</th><th className="px-4 py-2">IP</th></tr>

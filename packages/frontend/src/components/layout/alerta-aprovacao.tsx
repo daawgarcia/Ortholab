@@ -18,7 +18,7 @@ export function AlertaAprovacao() {
   if (user?.role !== 'DENTIST' || !n || pathname === '/') return null
   const nomes = data.cases.slice(0, 2).map((c: any) => c.patientName).join(', ')
   return (
-    <div className="flex items-center gap-2 border-b border-amber-200 bg-amber-50 px-6 py-2 text-sm text-amber-900">
+    <div className="flex items-center gap-2 border-b border-amber-200 bg-amber-50 px-3 sm:px-6 py-2 text-xs sm:text-sm text-amber-900">
       <AlertTriangle className="h-4 w-4 shrink-0" />
       <span className="truncate">
         {n === 1 ? `O caso de ${nomes} está aguardando sua aprovação.` : `${n} casos aguardando sua aprovação (${nomes}${n > 2 ? '…' : ''}).`}

@@ -28,14 +28,14 @@ export default function AdminModulesPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Módulos</h1>
           <p className="text-sm text-muted-foreground">Gerencie ferramentas integradas ao portal</p>
         </div>
         <Button onClick={() => setShow(true)} className="gap-2"><Plus className="w-4 h-4" /> Adicionar Módulo</Button>
       </div>
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {modules.map((m: any) => (
           <Card key={m.id} className={m.status === 'INACTIVE' ? 'opacity-60' : ''}>
             <CardContent className="p-5">

@@ -35,7 +35,7 @@ export default function AdminFretePage() {
           <p className="text-sm text-gray-500">Valor cobrado na aprovação pelo estado do endereço de entrega do dentista. Cidade preenchida vale só para ela. Quem escolhe "Retirar" não paga frete.</p>
         </div>
       </div>
-      <div className="overflow-hidden rounded-xl bg-white ring-1 ring-gray-200">
+      <div className="tabela-rolavel rounded-xl bg-white ring-1 ring-gray-200">
         <table className="w-full text-sm">
           <thead className="border-b bg-gray-50 text-left text-[11px] uppercase tracking-wide text-gray-500">
             <tr><th className="px-3 py-2 w-20">UF</th><th className="px-3 py-2">Cidade (opcional)</th><th className="px-3 py-2 w-32">Valor (R$)</th><th className="px-3 py-2 w-28">Prazo (dias)</th><th className="w-10" /></tr>

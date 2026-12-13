@@ -40,7 +40,7 @@ export default function CasesPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Casos</h1>
           <p className="text-sm text-muted-foreground mt-0.5">{total} caso{total !== 1 ? 's' : ''} encontrado{total !== 1 ? 's' : ''}</p>
@@ -76,29 +76,29 @@ export default function CasesPage() {
             </div>
           ) : (
             <div className="divide-y">
-              <div className="grid grid-cols-12 gap-4 px-6 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wider bg-gray-50 rounded-t-xl">
-                <div className="col-span-1">Caixa</div>
-                <div className="col-span-3">Paciente</div>
-                <div className="col-span-3">Dentista / Clínica</div>
-                <div className="col-span-2">Serviço</div>
-                <div className="col-span-2">Status</div>
-                <div className="col-span-1">Data</div>
+              <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wider bg-gray-50 rounded-t-xl">
+                <div className="md:col-span-1">Caixa</div>
+                <div className="md:col-span-3">Paciente</div>
+                <div className="md:col-span-3">Dentista / Clínica</div>
+                <div className="md:col-span-2">Serviço</div>
+                <div className="md:col-span-2">Status</div>
+                <div className="md:col-span-1">Data</div>
               </div>
               {cases.map((c: any) => (
                 <Link key={c.id} to={`/cases/${c.id}`}
-                  className="grid grid-cols-12 gap-4 px-6 py-4 hover:bg-gray-50 transition-colors items-center">
-                  <div className="col-span-1 text-sm font-mono font-bold text-primary">{c.patient?.boxNumber || '—'}</div>
-                  <div className="col-span-3">
+                  className="grid grid-cols-2 gap-x-3 gap-y-1.5 px-4 py-3 md:grid-cols-12 md:gap-4 md:px-6 md:py-4 hover:bg-gray-50 transition-colors items-center">
+                  <div className="col-span-2 md:col-span-1 text-sm font-mono font-bold text-primary">{c.patient?.boxNumber || '—'}</div>
+                  <div className="col-span-2 md:col-span-3">
                     <p className="text-sm font-medium">{c.patientName}</p>
                     {c.isRefinement && <span className="text-xs text-orange-600 font-medium">Refinamento</span>}
                   </div>
-                  <div className="col-span-3 text-sm text-muted-foreground">
+                  <div className="col-span-2 md:col-span-3 text-sm text-muted-foreground">
                     <p>{c.dentist?.name}</p>
                     <p className="text-xs">{c.dentist?.clinic}</p>
                   </div>
-                  <div className="col-span-2 text-sm text-muted-foreground">{c.service?.name || '-'}</div>
-                  <div className="col-span-2"><StatusBadge status={c.status} /></div>
-                  <div className="col-span-1 text-xs text-muted-foreground">{formatDate(c.createdAt)}</div>
+                  <div className="col-span-1 md:col-span-2 text-sm text-muted-foreground">{c.service?.name || '-'}</div>
+                  <div className="col-span-1 md:col-span-2 justify-self-end md:justify-self-auto"><StatusBadge status={c.status} /></div>
+                  <div className="col-span-2 md:col-span-1 text-xs text-muted-foreground">{formatDate(c.createdAt)}</div>
                 </Link>
               ))}
             </div>

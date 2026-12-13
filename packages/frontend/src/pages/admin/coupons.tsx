@@ -168,7 +168,7 @@ export default function AdminCouponsPage() {
             </div>
 
             {(reportData?.usages || []).length > 0 && (
-              <div className="overflow-x-auto">
+              <div className="tabela-rolavel">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-left text-xs text-gray-500 border-b">

@@ -30,14 +30,14 @@ export default function ProfilePage() {
       <Card>
         <CardHeader><CardTitle>Informações Pessoais</CardTitle></CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-2 gap-4">
-            <div className="col-span-2 space-y-2"><Label>Nome completo</Label><Input {...register('name')} /></div>
+          <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="sm:col-span-2 space-y-2"><Label>Nome completo</Label><Input {...register('name')} /></div>
             <div className="space-y-2"><Label>E-mail</Label><Input type="email" {...register('email')} /></div>
             <div className="space-y-2"><Label>Telefone</Label><Input {...register('phone')} /></div>
             <div className="space-y-2"><Label>CRO</Label><Input {...register('cro')} /></div>
             <div className="space-y-2"><Label>Clínica</Label><Input {...register('clinic')} /></div>
-            <div className="col-span-2 space-y-2"><Label>Endereço de entrega</Label><Input {...register('deliveryAddress')} /></div>
-            <div className="col-span-2 flex justify-end">
+            <div className="sm:col-span-2 space-y-2"><Label>Endereço de entrega</Label><Input {...register('deliveryAddress')} /></div>
+            <div className="sm:col-span-2 flex justify-end">
               <Button type="submit" disabled={loading}>
                 {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Salvar alterações
               </Button>

@@ -47,7 +47,7 @@ export default function PlanningPage() {
         <p className="text-sm text-muted-foreground mt-0.5">{submitted.length} caso{submitted.length !== 1 ? 's' : ''} aguardando planejamento</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader><CardTitle className="text-base text-orange-700">Aguardando Início ({submitted.length})</CardTitle></CardHeader>
           <CardContent className="divide-y p-0">
@@ -94,7 +94,7 @@ export default function PlanningPage() {
             <CardContent className="space-y-4">
               {selected.mode !== 'setup' && (
                 <>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1"><label className="text-xs font-medium">Alinhadores Superior</label><Input type="number" placeholder="ex: 24" value={form.alignerUpper} onChange={e => setForm(f => ({ ...f, alignerUpper: e.target.value }))} /></div>
                     <div className="space-y-1"><label className="text-xs font-medium">Alinhadores Inferior</label><Input type="number" placeholder="ex: 24" value={form.alignerLower} onChange={e => setForm(f => ({ ...f, alignerLower: e.target.value }))} /></div>
                   </div>

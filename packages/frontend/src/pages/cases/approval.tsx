@@ -137,7 +137,7 @@ export function CaseApprovalPage() {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Aprovação do Caso</h1>
           <p className="text-gray-500 mt-1">

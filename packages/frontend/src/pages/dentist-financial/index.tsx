@@ -140,7 +140,7 @@ export default function DentistFinancialPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white border rounded-xl p-4">
           <p className="text-xs text-gray-500 mb-1">Títulos em aberto</p>
           <p className="text-2xl font-bold text-gray-900">{openInvoices.length}</p>
@@ -175,7 +175,7 @@ export default function DentistFinancialPage() {
             <p className="text-gray-500 text-sm">Nenhum título em aberto!</p>
           </div>
         ) : (
-          <table className="w-full text-sm">
+          <div className="tabela-rolavel"><table className="w-full text-sm">
             <thead><tr className="text-left text-xs text-gray-500 border-b">
               <th className="px-5 py-3 w-10"></th>
               <th className="px-5 py-3">Nº Título</th>
@@ -197,7 +197,7 @@ export default function DentistFinancialPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
 
@@ -222,8 +222,8 @@ export default function DentistFinancialPage() {
           </div>
 
           {method === 'CREDIT_CARD' && (
-            <div className="grid grid-cols-2 gap-3">
-              <div className="col-span-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="sm:col-span-2">
                 <label className="text-xs text-gray-500 mb-1 block">Parcelas</label>
                 <select
                   className="w-full border rounded-lg px-3 py-2 text-sm bg-white"
@@ -235,12 +235,12 @@ export default function DentistFinancialPage() {
                   ))}
                 </select>
               </div>
-              <div className="col-span-2">
+              <div className="sm:col-span-2">
                 <label className="text-xs text-gray-500 mb-1 block">Número do Cartão</label>
                 <input className="w-full border rounded-lg px-3 py-2 text-sm font-mono" placeholder="0000 0000 0000 0000"
                   value={cardData.number} onChange={e => setCardData(d => ({ ...d, number: e.target.value }))} maxLength={19} />
               </div>
-              <div className="col-span-2">
+              <div className="sm:col-span-2">
                 <label className="text-xs text-gray-500 mb-1 block">Nome no Cartão</label>
                 <input className="w-full border rounded-lg px-3 py-2 text-sm uppercase" placeholder="NOME SOBRENOME"
                   value={cardData.holder} onChange={e => setCardData(d => ({ ...d, holder: e.target.value.toUpperCase() }))} />
@@ -276,7 +276,7 @@ export default function DentistFinancialPage() {
           <div className="px-5 py-3 border-b bg-gray-50">
             <p className="font-semibold text-gray-700">Histórico de Pagamentos</p>
           </div>
-          <table className="w-full text-sm">
+          <div className="tabela-rolavel"><table className="w-full text-sm">
             <thead><tr className="text-left text-xs text-gray-500 border-b">
               <th className="px-5 py-3">Nº Título</th>
               <th className="px-5 py-3">Descrição</th>
@@ -293,7 +293,7 @@ export default function DentistFinancialPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </div>
       )}
     </div>

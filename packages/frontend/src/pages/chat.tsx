@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { formatDistanceToNow } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { Paperclip, Loader2 } from 'lucide-react'
+import { Paperclip, Loader2, ArrowLeft } from 'lucide-react'
 
 function buildWsUrl(accessToken: string | null) {
   if (!accessToken) return ''
@@ -206,9 +206,9 @@ export default function ChatPage() {
     : [...contacts]
 
   return (
-    <div className="flex h-[calc(100vh-64px)] bg-gray-50">
+    <div className="-m-3 sm:-m-4 lg:-m-6 flex h-[calc(100dvh-3.5rem)] lg:h-[calc(100dvh-4rem)] bg-gray-50">
       {/* Sidebar */}
-      <div className="w-72 shrink-0 bg-white border-r flex flex-col">
+      <div className={`${selectedPeer ? 'hidden md:flex' : 'flex'} w-full md:w-72 shrink-0 bg-white border-r flex-col`}>
         <div className="px-4 py-3 border-b">
           <h2 className="text-base font-semibold text-gray-800">Chat</h2>
           {user.role !== 'DENTIST' && user.role !== 'SELLER' && (
@@ -296,14 +296,18 @@ export default function ChatPage() {
       </div>
 
       {/* Chat area */}
-      <div className="flex-1 flex flex-col">
+      <div className={`${selectedPeer ? 'flex' : 'hidden md:flex'} flex-1 min-w-0 flex-col`}>
         {!selectedPeer ? (
           <div className="flex-1 flex items-center justify-center text-muted-foreground text-sm">
             Selecione um contato para iniciar a conversa
           </div>
         ) : (
           <>
-            <div className="h-14 bg-white border-b px-5 flex items-center gap-3 shrink-0">
+            <div className="h-14 bg-white border-b px-2 sm:px-5 flex items-center gap-2 sm:gap-3 shrink-0">
+              <button type="button" onClick={() => setSelectedPeer(null)} aria-label="Voltar para as conversas"
+                className="md:hidden rounded-lg p-2 text-gray-600 hover:bg-gray-100">
+                <ArrowLeft className="h-5 w-5" />
+              </button>
               <div className="relative">
                 <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
                   {selectedPeer.name?.charAt(0).toUpperCase()}
@@ -326,7 +330,7 @@ export default function ChatPage() {
                 const isMine = msg.senderId === user.id
                 return (
                   <div key={msg.id} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`max-w-[70%] px-3 py-2 rounded-2xl text-sm ${isMine ? 'bg-primary text-white rounded-br-sm' : 'bg-white border text-gray-800 rounded-bl-sm shadow-sm'}`}>
+                    <div className={`max-w-[85%] md:max-w-[70%] px-3 py-2 rounded-2xl break-words text-sm ${isMine ? 'bg-primary text-white rounded-br-sm' : 'bg-white border text-gray-800 rounded-bl-sm shadow-sm'}`}>
                       {msg.content?.startsWith('[img]') ? (
                         <img
                           src={msg.content.slice(5)}
@@ -347,7 +351,7 @@ export default function ChatPage() {
               <div ref={messagesEndRef} />
             </div>
 
-            <div className="p-3 bg-white border-t flex gap-2">
+            <div className="p-2 sm:p-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] bg-white border-t flex gap-2">
               <Input
                 value={messageText}
                 onChange={e => setMessageText(e.target.value)}

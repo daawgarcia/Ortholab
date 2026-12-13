@@ -23,7 +23,7 @@ function VideoPlayer({ video, onClose }: { video: Video; onClose: () => void }) 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onClick={onClose}>
       <div className="w-full max-w-4xl space-y-3" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-white font-semibold text-lg">{video.title}</h2>
           <button onClick={onClose} className="text-white/70 hover:text-white text-2xl leading-none">✕</button>
         </div>
