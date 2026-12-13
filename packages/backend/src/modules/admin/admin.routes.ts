@@ -18,6 +18,9 @@ export async function adminRoutes(fastify: FastifyInstance) {
         name,
         email,
         password: hash,
+        // quem recebeu a senha do admin troca no primeiro acesso
+        mustChangePassword: true,
+        senhaDefinidaNoOl2: true,
         role: role || 'DENTIST',
         status: 'ACTIVE',
         emailVerified: true,
@@ -34,6 +37,23 @@ export async function adminRoutes(fastify: FastifyInstance) {
       select: { id: true, name: true, email: true, role: true, status: true, firstCaseCouponEligible: true },
     })
     return reply.status(201).send({ user })
+  })
+
+  // Lançamento: exige que a equipe do Brasil troque a senha no próximo acesso ao Ortholab 2
+  fastify.post('/exigir-troca-senha', { preHandler: requireRole(Role.ADMIN) }, async (request, reply) => {
+    const { confirmar, simular } = (request.body || {}) as { confirmar?: boolean; simular?: boolean }
+    const where: any = {
+      status: UserStatus.ACTIVE,
+      role: { not: Role.DENTIST },
+      oculto: false,
+      senhaDefinidaNoOl2: false,
+      OR: [{ allowedCountries: { isEmpty: true } }, { allowedCountries: { hasSome: ['brasil', 'Brasil', 'BR', 'br', 'brazil'] } }],
+    }
+    const total = await fastify.prisma.user.count({ where })
+    if (simular || !confirmar) return { total, aplicado: false }
+    const r = await fastify.prisma.user.updateMany({ where, data: { mustChangePassword: true } })
+    await fastify.audit.log(request, { action: 'admin.exigir_troca_senha', resource: 'User', metadata: { total: r.count } })
+    return { total: r.count, aplicado: true }
   })
 
   fastify.get('/users', { preHandler: requireRole(Role.ADMIN) }, async (request) => {

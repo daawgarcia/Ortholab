@@ -132,6 +132,7 @@ model User {
   tokenVersion            Int        @default(0)
   passwordChangedAt       DateTime?
   mustChangePassword      Boolean    @default(false)
+  senhaDefinidaNoOl2      Boolean    @default(false) // senha trocada no Ortholab 2: a cópia do Ortholab 1 não sobrescreve
   cpf                     String?
   legacyDentistId         Int?       @unique // id em dentists (Ortholab 1)
   legacyUserId            Int?       @unique // id em users (Ortholab 1)

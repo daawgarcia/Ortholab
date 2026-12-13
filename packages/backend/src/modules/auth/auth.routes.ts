@@ -360,6 +360,7 @@ export async function authRoutes(fastify: FastifyInstance) {
           lockedUntil: null,
           tokenVersion: { increment: 1 },
           passwordChangedAt: new Date(),
+        senhaDefinidaNoOl2: true,
           mustChangePassword: false,
         },
       })
@@ -405,6 +406,7 @@ export async function authRoutes(fastify: FastifyInstance) {
         password: hashedPassword,
         tokenVersion: { increment: 1 },
         passwordChangedAt: new Date(),
+        senhaDefinidaNoOl2: true,
         mustChangePassword: false,
       },
     })

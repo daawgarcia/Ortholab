@@ -11,6 +11,8 @@ export interface AuthUser {
   /** países que o funcionário pode ver (null = todos) */
   paises?: string[] | null
   idioma?: 'pt' | 'es'
+  /** precisa trocar a senha antes de usar o sistema */
+  mustChangePassword?: boolean
 }
 
 interface AuthState {

@@ -33,7 +33,7 @@ export default function ResetPasswordPage() {
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label>Nova senha</Label>
-            <Input type="password" placeholder="Mínimo 8 caracteres" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} />
+            <Input type="password" placeholder="Mínimo 10 caracteres, com maiúscula, minúscula e número" value={password} onChange={e => setPassword(e.target.value)} required minLength={10} />
           </div>
           <Button type="submit" className="w-full" disabled={loading}>
             {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Redefinir senha

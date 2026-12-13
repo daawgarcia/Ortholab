@@ -55,6 +55,7 @@ import AdminLgpdPage from '@/pages/admin/lgpd'
 import AdminFretePage from '@/pages/admin/frete'
 import AdminCardPaymentsPage from '@/pages/admin/card-payments'
 import ProjectsPage from '@/pages/projects'
+import TrocarSenhaPage from '@/pages/auth/trocar-senha'
 
 const WORKFLOW_ROLES = ['LAB_TECH', 'ADMIN', 'FINANCIAL', 'EXPEDITION', 'SELLER']
 const PATIENT_ROLES = ['DENTIST', 'LAB_TECH', 'ADMIN', 'FINANCIAL', 'SELLER', 'EXPEDITION']
@@ -68,6 +69,8 @@ function VigiaVersao() {
 function ProtectedRoute({ children, roles }: { children: React.ReactNode; roles?: string[] }) {
   const { user } = useAuthStore()
   if (!user) return <Navigate to="/login" replace />
+  // troca de senha obrigatória antes de qualquer tela
+  if (user.mustChangePassword) return <Navigate to="/trocar-senha" replace />
   if (roles && !roles.includes(user.role)) return <Navigate to="/" replace />
   return <>{children}</>
 }
@@ -115,6 +118,7 @@ export default function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/trocar-senha" element={user ? <TrocarSenhaPage /> : <Navigate to="/login" replace />} />
 
         <Route path="/" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
           <Route index element={<DashboardPage />} />

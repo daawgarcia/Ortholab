@@ -222,6 +222,9 @@ def main():
             # país e perfil definidos no Ortholab 2 (tela Usuários) não são sobrescritos pela sincronização
             if c == "allowedCountries":
                 return '"allowedCountries" = CASE WHEN cardinality("User"."allowedCountries") > 0 THEN "User"."allowedCountries" ELSE EXCLUDED."allowedCountries" END'
+            if c == "password":
+                # senha trocada no Ortholab 2 não volta para a do Ortholab 1
+                return '"password" = CASE WHEN "User"."senhaDefinidaNoOl2" THEN "User".password ELSE EXCLUDED.password END'
             if c == "role":
                 return '"role" = CASE WHEN "User"."roleDefinidoNoOl2" OR "User".role IN (\'SELLER\', \'FINANCIAL\', \'EXPEDITION\') THEN "User".role ELSE EXCLUDED.role END'
             return f'"{c}" = EXCLUDED."{c}"'
