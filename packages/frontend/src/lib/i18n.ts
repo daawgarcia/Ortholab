@@ -375,6 +375,10 @@ const ES: Record<string, string> = {
   'paciente(s) cadastrado(s)': 'paciente(s) registrado(s)',
   'paciente(s) deste dentista ·': 'paciente(s) de este dentista ·',
   // ---- completado em 13/12/2026 (todas as telas)
+  'Digite pelo menos 2 letras.': 'Escribe al menos 2 letras.',
+  'Nenhum dentista ativo encontrado.': 'No se encontró ningún dentista activo.',
+  'Buscar dentista por nome, e-mail, clínica ou CRO...': 'Buscar dentista por nombre, correo, clínica o CRO...',
+  'Não foi possível acessar': 'No se pudo acceder',
   'Checagem Virtual 3D (aprovação após 30 dias)': 'Chequeo Virtual 3D (aprobación después de 30 días)',
   'Cobrada quando o caso é aprovado depois de 30 dias do envio da checagem': 'Se cobra cuando el caso se aprueba después de 30 días del envío del chequeo',
   'Aparelho para ronco e apneia 3D printed': 'Aparato para ronquido y apnea impreso en 3D',

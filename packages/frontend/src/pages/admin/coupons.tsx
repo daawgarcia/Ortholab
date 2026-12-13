@@ -91,7 +91,7 @@ export default function AdminCouponsPage() {
           <Input placeholder="Código" value={form.code} onChange={e => setForm(s => ({ ...s, code: e.target.value.toUpperCase() }))} />
           <Input placeholder="Descrição" value={form.description} onChange={e => setForm(s => ({ ...s, description: e.target.value }))} />
           <div className="flex gap-2">
-            <select className="border rounded px-2 py-1" value={form.type} onChange={e => setForm(s => ({ ...s, type: e.target.value }))}>
+            <select className="h-10 shrink-0 rounded-md border border-input bg-background px-2 text-sm" value={form.type} onChange={e => setForm(s => ({ ...s, type: e.target.value }))}>
               <option value="PERCENT">Percentual (%)</option>
               <option value="AMOUNT">Valor fixo</option>
             </select>
@@ -111,8 +111,8 @@ export default function AdminCouponsPage() {
           ) : (
             <div className="space-y-2 mt-3">
               {(data?.coupons || []).map((coupon: any) => (
-                <div key={coupon.id} className="p-3 border rounded flex items-center justify-between gap-3">
-                  <div>
+                <div key={coupon.id} className="p-3 border rounded flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0 break-words">
                     <p className="text-sm font-medium">{coupon.code} - {coupon.description || '-'}</p>
                     <p className="text-xs text-gray-500">{coupon.type === 'PERCENT' ? `${coupon.value}%` : `R$ ${coupon.value.toFixed(2)}`} • {coupon.active ? 'Ativo' : 'Inativo'}</p>
                   </div>
@@ -130,9 +130,9 @@ export default function AdminCouponsPage() {
       </div>
 
       <div className="border rounded-lg bg-white p-4 space-y-4">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <h2 className="text-lg font-semibold">Relatório de uso de cupons</h2>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => downloadReport(false)} className="gap-2">
               <Download className="w-4 h-4" /> Baixar Excel do período
             </Button>
@@ -144,10 +144,10 @@ export default function AdminCouponsPage() {
         <p className="text-sm text-gray-500">Por cupom: caixa, paciente, dentista e quem colocou o cupom (equipe ou dentista). A tela mostra a partir do início do Ortholab 2{reportData?.inicioOrtholab2 ? ` (${dataBR(reportData.inicioOrtholab2)})` : ''}; o histórico antigo fica no Excel.</p>
         <div className="flex flex-wrap items-end gap-3">
           <label className="text-xs text-gray-500">De
-            <Input type="date" value={de} onChange={e => { setDe(e.target.value); setPagina(1) }} className="mt-1 w-44" />
+            <Input type="date" value={de} onChange={e => { setDe(e.target.value); setPagina(1) }} className="mt-1 w-40 sm:w-44" />
           </label>
           <label className="text-xs text-gray-500">Até
-            <Input type="date" value={ate} onChange={e => { setAte(e.target.value); setPagina(1) }} className="mt-1 w-44" />
+            <Input type="date" value={ate} onChange={e => { setAte(e.target.value); setPagina(1) }} className="mt-1 w-40 sm:w-44" />
           </label>
           {(de || ate) && <Button variant="ghost" size="sm" onClick={() => { setDe(''); setAte(''); setPagina(1) }}>Limpar período</Button>}
           <span className="pb-2 text-sm text-gray-500">{reportData?.total ?? 0} uso(s) no período</span>

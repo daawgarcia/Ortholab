@@ -1,7 +1,7 @@
 import { limparCacheEscopo } from '../acesso/escopo'
 import { FastifyInstance } from 'fastify'
 import { requireRole, JwtPayload } from '../../plugins/auth'
-import { Role, UserStatus } from '@prisma/client'
+import { Prisma, Role, UserStatus } from '@prisma/client'
 import ExcelJS from 'exceljs'
 
 export async function adminRoutes(fastify: FastifyInstance) {
@@ -213,11 +213,19 @@ export async function adminRoutes(fastify: FastifyInstance) {
   fastify.get('/dentists', { preHandler: requireRole(Role.ADMIN) }, async (request) => {
     const { search } = request.query as any
     const where: any = { role: Role.DENTIST, status: UserStatus.ACTIVE }
-    if (search) where.OR = [
-      { name: { contains: search, mode: 'insensitive' } },
-      { clinic: { contains: search, mode: 'insensitive' } },
-      { email: { contains: search, mode: 'insensitive' } },
-    ]
+    // Busca por palavras, sem diferenciar acentos/maiúsculas ("joao silva" acha "JOÃO DA SILVA"),
+    // em nome, e-mail, clínica e CRO
+    const termos = String(search || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[%_\\]/g, ' ').trim().split(/\s+/).filter(Boolean).slice(0, 6)
+    if (termos.length) {
+      const campo = Prisma.sql`translate(lower(coalesce(u."name",'') || ' ' || coalesce(u."email",'') || ' ' || coalesce(u."clinic",'') || ' ' || coalesce(u."cro",'')), 'áàâãäéèêëíìîïóòôõöúùûüçñ', 'aaaaaeeeeiiiiooooouuuucn')`
+      const conds = termos.map(t => Prisma.sql`${campo} LIKE ${'%' + t + '%'}`)
+      const achados = await fastify.prisma.$queryRaw<{ id: string }[]>`
+        SELECT u."id" FROM "User" u
+        WHERE u."role"::text = 'DENTIST' AND u."status"::text = 'ACTIVE' AND ${Prisma.join(conds, ' AND ')}
+        LIMIT 50`
+      where.id = { in: achados.map(a => a.id) }
+    }
     const dentists = await fastify.prisma.user.findMany({
       where,
       select: { id: true, name: true, email: true, clinic: true, cro: true },

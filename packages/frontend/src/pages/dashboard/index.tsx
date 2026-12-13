@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Link, useNavigate } from 'react-router-dom'
 import api from '@/lib/api'
 import { formatDate } from '@/lib/utils'
-import { Plus, FolderOpen, Clock, CheckCircle, TrendingUp, AlertCircle, Search, UserCog, Package, Printer, Scissors, Send } from 'lucide-react'
+import { Plus, FolderOpen, Clock, CheckCircle, TrendingUp, AlertCircle, Search, UserCog, Package, Printer, Scissors, Send, Loader2 } from 'lucide-react'
 import { toast } from '@/hooks/use-toast'
 
 const PRODUCT_TYPE_LABELS: Record<string, string> = {
@@ -54,10 +54,11 @@ export default function DashboardPage() {
     enabled: user?.role === 'ADMIN',
   })
 
-  const { data: dentistResults } = useQuery({
-    queryKey: ['dentist-search', dentistSearch],
-    queryFn: () => api.get(`/admin/dentists?search=${dentistSearch}`).then(r => r.data),
-    enabled: user?.role === 'ADMIN' && dentistSearch.length >= 2,
+  const buscaDentista = dentistSearch.trim()
+  const { data: dentistResults, isFetching: buscandoDentista } = useQuery({
+    queryKey: ['dentist-search', buscaDentista],
+    queryFn: () => api.get('/admin/dentists', { params: { search: buscaDentista } }).then(r => r.data),
+    enabled: user?.role === 'ADMIN' && buscaDentista.length >= 2,
     staleTime: 30000,
   })
 
@@ -75,6 +76,9 @@ export default function DashboardPage() {
       toast({ title: `Acessando como ${data.user.name}`, description: 'Você está impersonando este usuário. Faça logout para retornar.' })
       setShowImpersonate(false)
       navigate('/')
+    },
+    onError: (err: any) => {
+      toast({ variant: 'destructive', title: 'Não foi possível acessar', description: err?.response?.data?.error || 'Tente novamente.' })
     },
   })
 
@@ -186,21 +190,31 @@ export default function DashboardPage() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <Input
-                placeholder="Buscar dentista por nome, e-mail ou clínica..."
+                placeholder="Buscar dentista por nome, e-mail, clínica ou CRO..."
+                autoFocus autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint="search"
                 value={dentistSearch}
                 onChange={e => setDentistSearch(e.target.value)}
                 className="pl-9 bg-white"
               />
             </div>
-            {dentistResults?.dentists?.length > 0 && (
+            {buscaDentista.length > 0 && buscaDentista.length < 2 && (
+              <p className="text-xs text-orange-700">Digite pelo menos 2 letras.</p>
+            )}
+            {buscaDentista.length >= 2 && buscandoDentista && !dentistResults && (
+              <p className="flex items-center gap-2 text-sm text-orange-700"><Loader2 className="h-4 w-4 animate-spin" /> Buscando...</p>
+            )}
+            {buscaDentista.length >= 2 && dentistResults && !dentistResults.dentists?.length && (
+              <p className="text-sm text-orange-700">Nenhum dentista ativo encontrado.</p>
+            )}
+            {dentistResults?.dentists?.length > 0 && buscaDentista.length >= 2 && (
               <div className="border rounded-lg bg-white divide-y shadow-sm">
                 {dentistResults.dentists.map((d: any) => (
-                  <div key={d.id} className="flex items-center justify-between px-4 py-2.5">
-                    <div>
-                      <p className="text-sm font-medium">{d.name}</p>
-                      <p className="text-xs text-gray-400">{d.email} {d.clinic ? `· ${d.clinic}` : ''}</p>
+                  <div key={d.id} className="flex items-center justify-between gap-3 px-3 py-2.5 sm:px-4">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium truncate">{d.name}</p>
+                      <p className="text-xs text-gray-400 truncate">{d.email} {d.clinic ? `· ${d.clinic}` : ''}</p>
                     </div>
-                    <Button size="sm" variant="outline" onClick={() => impersonateMutation.mutate(d.id)}
+                    <Button size="sm" variant="outline" className="shrink-0" onClick={() => impersonateMutation.mutate(d.id)}
                       disabled={impersonateMutation.isPending}>
                       Acessar
                     </Button>
