@@ -88,3 +88,11 @@ body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
 .tabela-rolavel { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .tabela-rolavel > table { min-width: 640px; }
 @media (min-width: 1024px) { .tabela-rolavel > table { min-width: 0; } }
+
+/* iPhone/Android: campo de data não passa da largura da tela */
+@media (max-width: 639px) {
+  input[type=date], input[type=datetime-local], input[type=time] {
+    -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; display: block;
+  }
+  input[type=date]::-webkit-date-and-time-value { text-align: left; }
+}

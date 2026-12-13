@@ -115,7 +115,7 @@ export function AlignerForm({ value, onChange }: { value: any; onChange: (v: any
 
 function FormRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-1 gap-1.5 px-4 py-3 sm:grid-cols-[280px_1fr] sm:items-center sm:gap-4 sm:px-5">
+    <div className="grid grid-cols-1 gap-1.5 px-4 py-3 [&>*]:min-w-0 sm:grid-cols-[280px_1fr] sm:items-center sm:gap-4 sm:px-5">
       <span className="text-sm text-gray-700">{label}</span>
       <div>{children}</div>
     </div>

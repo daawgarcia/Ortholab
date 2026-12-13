@@ -52,6 +52,11 @@ const adminNav = [
   { label: 'Configurações', href: '/admin/settings', icon: Settings },
 ]
 
+const PAPEL: Record<string, string> = {
+  ADMIN: 'Administrador', DENTIST: 'Dentista', SELLER: 'Vendas', FINANCIAL: 'Financeiro',
+  LAB_TECH: 'Laboratório', EXPEDITION: 'Expedição',
+}
+
 export function Sidebar({ mobile, onClose }: { mobile?: boolean; onClose?: () => void } = {}) {
   const { user, logout } = useAuthStore()
   const { pathname } = useLocation()
@@ -207,7 +212,7 @@ export function Sidebar({ mobile, onClose }: { mobile?: boolean; onClose?: () =>
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-white truncate">{user?.name}</p>
-            <p className="text-xs text-white/40 truncate">{user?.role}</p>
+            <p className="text-xs text-white/40 truncate">{PAPEL[user?.role || ""] || user?.role}</p>
           </div>
           <Wrench className="w-3.5 h-3.5 text-white/40" />
         </Link>

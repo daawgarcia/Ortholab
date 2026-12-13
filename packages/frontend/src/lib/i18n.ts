@@ -375,6 +375,8 @@ const ES: Record<string, string> = {
   'paciente(s) cadastrado(s)': 'paciente(s) registrado(s)',
   'paciente(s) deste dentista ·': 'paciente(s) de este dentista ·',
   // ---- completado em 13/12/2026 (todas as telas)
+  'Nenhum serviço disponível no momento.': 'Ningún servicio disponible por el momento.',
+  'Observações sobre preços': 'Observaciones sobre precios',
   'Digite pelo menos 2 letras.': 'Escribe al menos 2 letras.',
   'Nenhum dentista ativo encontrado.': 'No se encontró ningún dentista activo.',
   'Buscar dentista por nome, e-mail, clínica ou CRO...': 'Buscar dentista por nombre, correo, clínica o CRO...',
@@ -1008,6 +1010,8 @@ const PADROES: Array<[RegExp, (...m: string[]) => string]> = [
   [/^(R\$ [\d.,]+) por alinhador \(quantidade definida pelo planejamento 3D\)\. Checagem Virtual 3D inclusa\*$/, (_, v) => `${v} por alineador (cantidad definida por la planificación 3D). Chequeo Virtual 3D incluido*`],
   [/^(.*R\$ ?[\d.,]+) à vista( • .*)$/, (_, a, b) => `${a} al contado${b}`],
   [/^ \((.+)\)$/, (_, d) => ` (${d})`],
+  [/^Prazo de produção: (\d+) dias$/, (_, n) => `Plazo de producción: ${n} días`],
+  [/^(\d+x) de (R\$ ?[\d.,]+)$/, (_, n, v) => `${n} de ${v}`],
 ]
 
 export function traduzir(texto: string, idioma: Idioma): string {

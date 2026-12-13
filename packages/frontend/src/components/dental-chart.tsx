@@ -39,7 +39,7 @@ function ToothButton({ number, image, title, active, onClick, disabled }: {
       disabled={disabled}
       title={title}
       className={cn(
-        'flex flex-col items-center gap-0.5 group rounded px-0.5',
+        'flex min-w-0 flex-1 flex-col items-center gap-0.5 group rounded sm:flex-none sm:px-0.5',
         'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary',
         disabled ? 'cursor-default' : 'cursor-pointer'
       )}
@@ -49,7 +49,7 @@ function ToothButton({ number, image, title, active, onClick, disabled }: {
         src={toothImage(number, image)}
         alt={`Dente ${number}`}
         draggable={false}
-        className={cn('h-[50px] w-auto select-none transition-transform', !disabled && 'group-hover:scale-105')}
+        className={cn('h-auto w-full max-h-[50px] object-contain select-none transition-transform sm:h-[50px] sm:w-auto', !disabled && 'group-hover:scale-105')}
       />
     </button>
   )
@@ -57,10 +57,11 @@ function ToothButton({ number, image, title, active, onClick, disabled }: {
 
 function Arches({ render }: { render: (n: number) => React.ReactNode }) {
   return (
-    <div className="space-y-2 overflow-x-auto">
-      <div className="flex gap-0.5 justify-center min-w-max mx-auto">{UPPER.map(render)}</div>
+    // no celular os 16 dentes encolhem para caber na largura da tela; no computador ficam no tamanho normal
+    <div className="space-y-2 min-w-0 sm:overflow-x-auto">
+      <div className="flex gap-px sm:gap-0.5 justify-center sm:min-w-max mx-auto">{UPPER.map(render)}</div>
       <div className="border-t border-dashed border-gray-200 my-1" />
-      <div className="flex gap-0.5 justify-center min-w-max mx-auto">{LOWER.map(render)}</div>
+      <div className="flex gap-px sm:gap-0.5 justify-center sm:min-w-max mx-auto">{LOWER.map(render)}</div>
     </div>
   )
 }
