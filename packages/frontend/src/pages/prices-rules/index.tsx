@@ -10,7 +10,6 @@ const API_BASE = import.meta.env.VITE_API_URL
 const SLUGS = [
   { slug: 'precos', label: 'Observações sobre preços' },
   { slug: 'regras', label: 'Regras e Políticas' },
-  { slug: 'servicos', label: 'Catálogo de Serviços' },
 ]
 
 function ContentCard({ slug, label, ocultarVazio }: { slug: string; label: string; ocultarVazio?: boolean }) {
@@ -96,11 +95,11 @@ function TabelaServicos() {
             const faixas = (['D10', 'D15'] as const).filter(t => s.discountTiers?.[t])
             return (
               <div key={s.id} className="p-4 sm:p-5 space-y-2">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h3 className="font-semibold text-gray-900">{s.name}</h3>
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="min-w-0 flex-1 font-semibold text-gray-900">{s.name}</h3>
                   {fmt(p.cash) && (
-                    <p className="text-lg font-bold text-primary tabular-nums">
-                      {fmt(p.cash)} <span className="text-xs font-normal text-gray-500">{unidade ? 'por alinhador' : 'à vista'}</span>
+                    <p className="shrink-0 text-right text-lg font-bold leading-tight text-primary tabular-nums">
+                      {fmt(p.cash)} <span className="block text-xs font-normal text-gray-500 sm:inline">{unidade ? 'por alinhador' : 'à vista'}</span>
                     </p>
                   )}
                 </div>
