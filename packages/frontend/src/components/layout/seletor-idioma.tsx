@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import api from '@/lib/api'
 import { useAuthStore } from '@/store/auth'
 import { aplicarIdioma, IDIOMA_LOCAL, type Idioma } from '@/lib/i18n'
@@ -7,10 +7,21 @@ function lerLocal(): Idioma | null {
   try { const v = localStorage.getItem(IDIOMA_LOCAL); return v === 'es' || v === 'pt' ? v : null } catch { return null }
 }
 
+// avisa a tela quando o idioma escolhido neste navegador muda (antes a tela não ficava sabendo)
+const ouvintes = new Set<() => void>()
+function gravarLocal(novo: Idioma) {
+  try { localStorage.setItem(IDIOMA_LOCAL, novo) } catch { /* ignore */ }
+  ouvintes.forEach(f => f())
+}
+function useIdiomaLocal(): Idioma | null {
+  return useSyncExternalStore(f => { ouvintes.add(f); return () => { ouvintes.delete(f) } }, lerLocal, () => null)
+}
+
 /** Idioma em uso: o do usuário logado (vem do país dele) ou o escolhido na tela de login. */
 export function useIdioma(): Idioma {
   const idioma = useAuthStore(s => s.user?.idioma)
-  return idioma || lerLocal() || 'pt'
+  const local = useIdiomaLocal()
+  return idioma || local || 'pt'
 }
 
 /** Aplica o idioma na tela inteira sempre que ele muda. */
@@ -27,7 +38,7 @@ export function SeletorIdioma({ escuro = false }: { escuro?: boolean }) {
   const updateUser = useAuthStore(s => s.updateUser)
   const trocar = async (novo: Idioma) => {
     if (novo === idioma) return
-    try { localStorage.setItem(IDIOMA_LOCAL, novo) } catch { /* ignore */ }
+    gravarLocal(novo)
     // troca na hora, nos dois sentidos (o tradutor guarda os textos originais, sem recarregar a página)
     aplicarIdioma(novo)
     if (user) {
