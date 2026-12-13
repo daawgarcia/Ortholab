@@ -49,8 +49,9 @@ function WorkflowTab({ cases, patientId }: { cases: any[]; patientId: string }) 
   const qc = useQueryClient()
   const [workflowTab, setWorkflowTab] = useState<'Em Aberto' | 'Concluídos'>('Em Aberto')
   const draftCases = cases.filter(c => ['DRAFT', 'SUBMITTED'].includes(c.status) && (!c.workflowEvents || c.workflowEvents.length === 0))
-  const openCases = cases.filter(c => !['COMPLETED', 'DRAFT', 'SUBMITTED'].includes(c.status))
-  const completedCases = cases.filter(c => c.status === 'COMPLETED')
+  // Postado (com rastreio) já conta como fluxo concluído
+  const openCases = cases.filter(c => !['COMPLETED', 'SHIPPED', 'DRAFT', 'SUBMITTED'].includes(c.status))
+  const completedCases = cases.filter(c => c.status === 'COMPLETED' || c.status === 'SHIPPED')
   const [selectedCase, setSelectedCase] = useState<string>(openCases[0]?.id || '')
   const [notes, setNotes] = useState('')
   const [revisionNotes, setRevisionNotes] = useState('')
@@ -225,14 +226,19 @@ function WorkflowTab({ cases, patientId }: { cases: any[]; patientId: string }) 
           ) : (
             completedCases.map((c: any) => (
               <div key={c.id} className="border rounded-lg bg-white p-4 shadow-sm">
-                <div className="flex items-center justify-between mb-2">
-                  <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <div className="min-w-0">
                     <div className="text-sm font-semibold">{c.productType || c.service?.name || 'Caso'} <span className="font-normal text-gray-400">· caso nº {c.caseNumber}</span></div>
-                    <div className="text-xs text-gray-500">Concluído em {new Date(c.updatedAt).toLocaleDateString('pt-BR')}</div>
+                    <div className="text-xs text-gray-500">{c.status === 'SHIPPED' ? 'Postado em' : 'Concluído em'} {new Date(c.updatedAt).toLocaleDateString('pt-BR')}</div>
                   </div>
                   <StatusBadge status={c.status} />
                 </div>
-                <p className="text-xs text-gray-600">Último evento: {c.workflowEvents?.[0]?.stage} - {c.workflowEvents?.[0]?.notes || 'Sem notas'}</p>
+                {c.workflowEvents?.[0] && (
+                  <div className="text-xs text-gray-600">
+                    Último evento: {WORKFLOW_STAGES.find(s => s.n === c.workflowEvents[0].stage)?.label || c.workflowEvents[0].stageName || `etapa ${c.workflowEvents[0].stage}`}
+                    {c.workflowEvents[0].notes && <span> · <TextoComRastreio texto={c.workflowEvents[0].notes} /></span>}
+                  </div>
+                )}
               </div>
             ))
           )}
@@ -585,7 +591,7 @@ function RelatorioTab({ patientId, cases }: { patientId: string; cases: any[] })
   const { user } = useAuthStore()
   const [uploading, setUploading] = useState(false)
   const isLabOrAdmin = ['ADMIN', 'LAB_TECH', 'EXPEDITION'].includes(user?.role || '')
-  const uploadCase = cases.find(c => !['COMPLETED', 'DRAFT', 'SUBMITTED'].includes(c.status)) || cases[0]
+  const uploadCase = cases.find(c => !['COMPLETED', 'SHIPPED', 'DRAFT', 'SUBMITTED'].includes(c.status)) || cases[0]
   const uploadCaseId = uploadCase?.id
   const pedeNumeros = STATUS_ANTES_DA_APROVACAO.includes(uploadCase?.status)
   const [numeros, setNumeros] = useState<NumerosEnvio>(NUMEROS_VAZIOS)
@@ -685,7 +691,7 @@ function CheckagemVirtual3DTab({ patientId, cases }: { patientId: string; cases:
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const canDelete = ['ADMIN', 'LAB_TECH'].includes(user?.role || '')
   const isLabOrAdmin = ['ADMIN', 'LAB_TECH', 'EXPEDITION'].includes(user?.role || '')
-  const uploadCase = cases.find(c => !['COMPLETED', 'DRAFT', 'SUBMITTED'].includes(c.status)) || cases[0]
+  const uploadCase = cases.find(c => !['COMPLETED', 'SHIPPED', 'DRAFT', 'SUBMITTED'].includes(c.status)) || cases[0]
   const uploadCaseId = uploadCase?.id
   const pedeNumeros = STATUS_ANTES_DA_APROVACAO.includes(uploadCase?.status)
   const [numeros, setNumeros] = useState<NumerosEnvio>(NUMEROS_VAZIOS)

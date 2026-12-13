@@ -334,7 +334,7 @@ export async function caseRoutes(fastify: FastifyInstance) {
     })
     if (!parentCase) return reply.status(404).send({ error: 'Caso não encontrado' })
     if (parentCase.dentistId !== (request.user as JwtPayload).id) return reply.status(403).send({ error: 'Acesso negado' })
-    if (parentCase.status !== CaseStatus.COMPLETED) return reply.status(400).send({ error: 'Refinamento só pode ser solicitado em casos concluídos' })
+    if (parentCase.status !== CaseStatus.COMPLETED && parentCase.status !== CaseStatus.SHIPPED) return reply.status(400).send({ error: 'Refinamento só pode ser solicitado em casos concluídos' })
 
     // Criar novo caso de refinamento
     const refinementCase = await fastify.prisma.case.create({

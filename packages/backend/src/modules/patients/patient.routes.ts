@@ -702,7 +702,7 @@ export async function patientRoutes(fastify: FastifyInstance) {
             lerChecagemDoPdf(buffer, part.filename).then(async (checagem) => {
               if (!checagem) return
               const caso = await fastify.prisma.case.findFirst({
-                where: { patientId: id, status: { notIn: ['COMPLETED', 'DRAFT'] as any } },
+                where: { patientId: id, status: { notIn: ['COMPLETED', 'SHIPPED', 'DRAFT'] as any } },
                 orderBy: { createdAt: 'desc' },
               })
               if (caso) {

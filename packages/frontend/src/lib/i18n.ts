@@ -375,6 +375,7 @@ const ES: Record<string, string> = {
   'paciente(s) cadastrado(s)': 'paciente(s) registrado(s)',
   'paciente(s) deste dentista ·': 'paciente(s) de este dentista ·',
   // ---- completado em 13/12/2026 (todas as telas)
+  'Postado em': 'Despachado el', 'Último evento:': 'Último evento:',
   'Abrir a ficha do paciente': 'Abrir la ficha del paciente',
   'Nenhum serviço disponível no momento.': 'Ningún servicio disponible por el momento.',
   'Observações sobre preços': 'Observaciones sobre precios',
