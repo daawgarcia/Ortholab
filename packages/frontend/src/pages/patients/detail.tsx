@@ -15,6 +15,7 @@ import { StatusBadge } from '@/components/status-badge'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { caixaFmt } from '@/lib/rotulo'
 import { SaldoSeriesSelo } from '@/components/cases/saldo-series'
+import { ChecagemCard } from '@/components/cases/checagem-card'
 
 function isVideoFile(filename: string) {
   return /\.(mp4|webm|mov)$/i.test(filename)
@@ -277,7 +278,7 @@ function WorkflowTab({ cases, patientId }: { cases: any[]; patientId: string }) 
                 </div>
               )}
               {caseData && (
-                <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)] lg:items-start">
+                <div className="grid grid-cols-1 gap-4 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)] lg:items-start">
                   <div className="border rounded-lg overflow-hidden bg-white shadow-sm">
                     <div className="px-4 py-3 border-b bg-gray-50 flex flex-wrap items-center justify-between gap-2">
                       <p className="text-sm font-semibold text-gray-700">Pipeline <span className="font-normal text-gray-400">· caso nº {caseData.caseNumber}</span></p>
@@ -324,7 +325,12 @@ function WorkflowTab({ cases, patientId }: { cases: any[]; patientId: string }) 
                       </div>
                     )}
                   </div>
-                  <div className="space-y-3">
+                  <div className="space-y-3 min-w-0">
+                    {/* Checagem 3D: estimativa do PDF do planejamento e alinhadores definidos pelo laboratório */}
+                    {(caseData?.status === 'WAITING_APPROVAL' || caseData?.checagem || caseData?.planejamentoLab) && (
+                      <ChecagemCard checagem={caseData.checagem} aguardandoDesde={caseData.status === 'WAITING_APPROVAL' ? caseData.updatedAt : undefined}
+                        planejamentoLab={caseData.planejamentoLab} caseId={caseData.id} dentistId={caseData.dentistId} />
+                    )}
                     {caseData?.status === 'WAITING_APPROVAL' && (
                       <div className="border rounded-lg bg-white shadow-sm overflow-hidden">
                         <div className="px-4 py-3 border-b bg-gray-50">
@@ -486,7 +492,7 @@ function FilesTab({ patientId, type }: { patientId: string; type: 'stl' | 'work'
   return (
     <div className="space-y-4">
       {type === 'stl' && (
-        <div className="flex gap-3 items-center">
+        <div className="flex flex-wrap gap-3 items-center">
           {['upper', 'lower'].map(k => (
             <label key={k} className="flex items-center gap-1.5 text-sm cursor-pointer">
               <input type="radio" checked={kind === k} onChange={() => setKind(k)} className="accent-primary" />
@@ -1024,7 +1030,7 @@ export default function PatientDetailPage() {
             <p className="text-sm font-semibold text-gray-800">Ações administrativas</p>
             <p className="text-xs text-gray-500">Você pode transferir este paciente para outro dentista ou apagar o cadastro junto com os arquivos e histórico relacionados.</p>
             <div className="flex flex-col sm:flex-row gap-2">
-              <select value={transferDentistId} onChange={(e) => setTransferDentistId(e.target.value)} className="border rounded-md px-3 py-2 text-sm text-gray-700 bg-white sm:min-w-[260px]">
+              <select value={transferDentistId} onChange={(e) => setTransferDentistId(e.target.value)} className="w-full min-w-0 border rounded-md px-3 py-2 text-sm text-gray-700 bg-white sm:w-auto sm:min-w-[260px]">
                 <option value="">Selecione o dentista de destino</option>
                 {availableDentists.map((dentist: any) => (
                   <option key={dentist.id} value={dentist.id}>{dentist.name}{dentist.clinic ? ` - ${dentist.clinic}` : ''}</option>
@@ -1044,10 +1050,11 @@ export default function PatientDetailPage() {
         </div>
       )}
 
-      <div className="border-b flex gap-x-1 overflow-x-auto -mx-3 px-3 sm:mx-0 sm:px-0 lg:flex-wrap lg:overflow-visible">
+      {/* celular/tablet: abas em grade (todas à vista, sem arrastar); computador: abas sublinhadas */}
+      <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5 lg:flex lg:flex-wrap lg:gap-1 lg:gap-y-0 lg:border-b">
         {tabs.map(tab => (
           <button key={tab} onClick={() => setActiveTab(tab)}
-            className={`px-3 py-2.5 text-[13px] font-medium whitespace-nowrap border-b-2 -mb-px transition-colors inline-flex items-center gap-1.5 ${activeTab === tab ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+            className={`inline-flex min-h-[2.5rem] items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-center text-xs font-medium leading-tight transition-colors lg:-mb-px lg:min-h-0 lg:justify-start lg:rounded-none lg:border-0 lg:border-b-2 lg:bg-transparent lg:px-3 lg:py-2.5 lg:text-[13px] lg:whitespace-nowrap ${activeTab === tab ? 'border-primary bg-primary text-white lg:text-primary' : 'border-gray-200 bg-white text-gray-600 lg:border-transparent lg:text-gray-500 lg:hover:text-gray-700'}`}>
             {tab}
             {tab === 'Informações Importantes' && hasImportantNotes && (
               <Badge variant="warning" className="px-2 py-0 text-[10px] leading-5">Aviso</Badge>
