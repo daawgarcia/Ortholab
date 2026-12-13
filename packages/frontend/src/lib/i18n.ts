@@ -375,6 +375,7 @@ const ES: Record<string, string> = {
   'paciente(s) cadastrado(s)': 'paciente(s) registrado(s)',
   'paciente(s) deste dentista ·': 'paciente(s) de este dentista ·',
   // ---- completado em 13/12/2026 (todas as telas)
+  'Crie uma nova senha': 'Cree una nueva contraseña', 'Senha atual': 'Contraseña actual', 'Repita a nova senha': 'Repita la nueva contraseña', 'Pelo menos 10 caracteres': 'Al menos 10 caracteres', 'Uma letra maiúscula': 'Una letra mayúscula', 'Uma letra minúscula': 'Una letra minúscula', 'Um número': 'Un número', 'As duas senhas iguais': 'Las dos contraseñas iguales', 'Salvar nova senha': 'Guardar nueva contraseña', 'Senha alterada': 'Contraseña cambiada', 'Entre de novo com a nova senha.': 'Ingrese de nuevo con la nueva contraseña.', 'Não foi possível trocar a senha': 'No fue posible cambiar la contraseña', 'Por segurança, é preciso trocar a senha antes de continuar no Ortholab 2.': 'Por seguridad, es necesario cambiar la contraseña antes de continuar en Ortholab 2.',
   'Postado em': 'Despachado el', 'Último evento:': 'Último evento:',
   'Abrir a ficha do paciente': 'Abrir la ficha del paciente',
   'Nenhum serviço disponível no momento.': 'Ningún servicio disponible por el momento.',
@@ -1018,6 +1019,7 @@ const PADROES: Array<[RegExp, (...m: string[]) => string]> = [
   [/^(\d+) séries \((\d+) alinhadores\)$/, (_, a, b) => `${a} series (${b} alineadores)`],
   [/^(\d+) sup \+ (\d+) inf alinhadores(.*)$/, (_, a, b, r) => `${a} sup + ${b} inf alineadores${r.replace('guia(s)', 'guía(s)')}`],
   [/^Planejamento: (\d+) sup \+ (\d+) inf alinhadores$/, (_, a, b) => `Planificación: ${a} sup + ${b} inf alineadores`],
+  [/^(.+), por segurança, é preciso trocar a senha antes de continuar no Ortholab 2\.$/, (_, n) => `${n}, por seguridad, es necesario cambiar la contraseña antes de continuar en Ortholab 2.`],
 ]
 
 export function traduzir(texto: string, idioma: Idioma): string {
