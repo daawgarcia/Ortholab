@@ -94,7 +94,7 @@ export function VideosPage({ category, title, subtitle }: { category: 'VIDEO_AUL
   })
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="lg:p-6 space-y-6">
       {playing && <VideoPlayer video={playing} onClose={() => setPlaying(null)} />}
 
       <div>

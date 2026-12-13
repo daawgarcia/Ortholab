@@ -78,7 +78,7 @@ export default function CompletionFormPage() {
     : [...UPPER_GAPS, ...LOWER_GAPS].filter(g => g !== ' ')
 
   return (
-    <div className="p-6 max-w-4xl mx-auto space-y-6">
+    <div className="lg:p-6 max-w-4xl mx-auto space-y-6">
       <div className="flex items-center gap-3">
         <button onClick={() => navigate(`/patients/${patientId}`)} className="text-gray-400 hover:text-gray-600">
           <ChevronLeft className="w-5 h-5" />

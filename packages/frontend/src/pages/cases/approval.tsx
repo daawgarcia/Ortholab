@@ -135,7 +135,7 @@ export function CaseApprovalPage() {
   const hasPendingItems = videos.some(v => v.status === 'PENDING') || documents.some(d => d.status === 'PENDING')
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="lg:p-6 space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

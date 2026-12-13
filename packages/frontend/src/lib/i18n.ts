@@ -375,6 +375,16 @@ const ES: Record<string, string> = {
   'paciente(s) cadastrado(s)': 'paciente(s) registrado(s)',
   'paciente(s) deste dentista ·': 'paciente(s) de este dentista ·',
   // ---- completado em 13/12/2026 (todas as telas)
+  'Checagem Virtual 3D (aprovação após 30 dias)': 'Chequeo Virtual 3D (aprobación después de 30 días)',
+  'Cobrada quando o caso é aprovado depois de 30 dias do envio da checagem': 'Se cobra cuando el caso se aprueba después de 30 días del envío del chequeo',
+  'Aparelho para ronco e apneia 3D printed': 'Aparato para ronquido y apnea impreso en 3D',
+  'Alinhadores para as etapas planejadas • Refinamento ilimitado • Guias de attachments inclusos • Checagem Virtual 3D inclusa*': 'Alineadores para las etapas planificadas • Refinamiento ilimitado • Guías de attachments incluidas • Chequeo Virtual 3D incluido*',
+  'Até 52 alinhadores • Checagem Virtual 3D inclusa*': 'Hasta 52 alineadores • Chequeo Virtual 3D incluido*',
+  'EA MIO — Placa Miorrelaxante': 'EA MIO — Placa Miorrelajante',
+  'Placa miorrelaxante 3D printed (DTM)': 'Placa miorrelajante impresa en 3D (TTM)',
+  'EA Unidade': 'EA Unidad',
+  '; o histórico antigo fica no Excel.': '; el historial anterior queda en el Excel.',
+  'alinhadores': 'alineadores', 'produzidos': 'producidos',
   'Continuidade do tratamento — sem nova cobrança do pacote': 'Continuidad del tratamiento — sin nuevo cobro del paquete',
   'Já produzidos:': 'Ya producidos:',
   'Pacote com alinhadores ilimitados.': 'Paquete con alineadores ilimitados.',
@@ -590,7 +600,7 @@ const ES: Record<string, string> = {
   'Prazo de produção (dias)': 'Plazo de producción (días)',
   'Máx. revisões': 'Máx. revisiones',
   'Preços': 'Precios',
-  'EA AIR² aceita apenas à vista e 2x. Serviços padrão usam à vista, 6x e 12x. Apenas FULL pode ter 21x.': 'EA AIR² acepta solo de contado y 2x. Los servicios estándar usan de contado, 6x y 12x. Solo FULL puede tener 21x.',
+  'EA AIR² aceita apenas à vista e 2x. Serviços padrão usam à vista, 6x e 12x. Apenas FULL pode ter 21x.': 'EA AIR² acepta solo al contado y 2x. Los servicios estándar usan al contado, 6x y 12x. Solo FULL puede tener 21x.',
   'Editar Serviço': 'Editar Servicio',
   'Serviço removido da lista': 'Servicio eliminado de la lista',
   'Erro ao remover': 'Error al eliminar',
@@ -600,7 +610,7 @@ const ES: Record<string, string> = {
   '2º caso (-10%)': '2.º caso (-10%)',
   '3º caso em diante (-15%)': '3.er caso en adelante (-15%)',
   'por alinhador': 'por alineador',
-  'à vista': 'de contado',
+  'à vista': 'al contado',
   'Criar serviço': 'Crear servicio',
   'Apagar serviço': 'Eliminar servicio',
   'SMTP / E-mail': 'SMTP / Correo',
@@ -982,11 +992,18 @@ const PADROES: Array<[RegExp, (...m: string[]) => string]> = [
   [/^Na etapa desde (\S+) · (\d+) dia\(s\) útil\(eis\) · (\d+) dia\(s\) corrido\(s\)$/, (_, d, u, c) => `En la etapa desde ${d} · ${u} día(s) hábil(es) · ${c} día(s) corrido(s)`],
   [/^Caixa (.+) criada com sucesso!$/, (_, n) => `¡Caja ${n} creada con éxito!`],
   [/^(R\$ ?[\d.,]+) por alinhador$/, (_, v) => `${v} por alineador`],
-  [/^(R\$ ?[\d.,]+) à vista$/, (_, v) => `${v} de contado`],
+  [/^(R\$ ?[\d.,]+) à vista$/, (_, v) => `${v} al contado`],
   [/^Apagar o serviço "(.+)"\? Ele sai da lista e não poderá mais ser escolhido \(casos antigos continuam com o histórico\)\.$/, (_, n) => `¿Eliminar el servicio "${n}"? Sale de la lista y ya no podrá elegirse (los casos antiguos conservan el historial).`],
   [/^Avançar "(.+)"\?$/, (_, n) => `¿Avanzar "${n}"?`],
   [/^Liberar (.+) para Recorte\?$/, (_, n) => `¿Liberar ${n} para Recorte?`],
   [/^Liberar (.+) para a Expedição\?$/, (_, n) => `¿Liberar ${n} para Expedición?`],
+  [/^(\d+)d úteis$/, (_, n) => `${n}d hábiles`],
+  [/^há (\d+)d úteis$/, (_, n) => `hace ${n}d hábiles`],
+  [/^(\d+) caso\(s\) a faturar$/, (_, n) => `${n} caso(s) por facturar`],
+  [/^(\d+) caso\(s\) faturado\(s\)$/, (_, n) => `${n} caso(s) facturado(s)`],
+  [/^(R\$ [\d.,]+) por alinhador \(quantidade definida pelo planejamento 3D\)\. Checagem Virtual 3D inclusa\*$/, (_, v) => `${v} por alineador (cantidad definida por la planificación 3D). Chequeo Virtual 3D incluido*`],
+  [/^(.*R\$ ?[\d.,]+) à vista( • .*)$/, (_, a, b) => `${a} al contado${b}`],
+  [/^ \((.+)\)$/, (_, d) => ` (${d})`],
 ]
 
 export function traduzir(texto: string, idioma: Idioma): string {
@@ -1034,7 +1051,14 @@ function traduzNo(no: Node) {
   }
   if (no.nodeType !== Node.ELEMENT_NODE) return
   const el = no as Element
+  // caixa de texto: o que a pessoa digita nunca é traduzido, mas a dica (placeholder) sim
+  if (el.tagName === 'TEXTAREA') { if (!ignorar(el.parentElement)) traduzAttrs(el); return }
   if (ignorar(el)) return
+  traduzAttrs(el)
+  el.childNodes.forEach(traduzNo)
+}
+
+function traduzAttrs(el: Element) {
   for (const a of ATTRS) {
     if (!el.hasAttribute(a)) continue
     const salvos = attrsOriginais.get(el) || {}
@@ -1047,7 +1071,6 @@ function traduzNo(no: Node) {
       el.setAttribute(a, alvo)
     }
   }
-  el.childNodes.forEach(traduzNo)
 }
 
 // confirmações nativas do navegador (window.confirm / alert) também saem no idioma do usuário

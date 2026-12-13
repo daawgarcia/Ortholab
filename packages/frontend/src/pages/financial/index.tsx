@@ -144,8 +144,8 @@ export default function FinancialPage() {
       </div>
 
       {aba === 'pacotes' ? <PacotesPerdidos /> : <>
-      <div className="flex gap-3">
-        <Input placeholder="Buscar paciente ou dentista..." className="max-w-xs" value={search} onChange={e => setSearch(e.target.value)} />
+      <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">
+        <Input placeholder="Buscar paciente ou dentista..." className="sm:max-w-xs" value={search} onChange={e => setSearch(e.target.value)} />
         <select value={billed} onChange={e => setBilled(e.target.value)}
           className="h-10 rounded-md border border-input bg-background px-3 text-sm">
           <option value="">A faturar (como no Ortholab 1)</option>

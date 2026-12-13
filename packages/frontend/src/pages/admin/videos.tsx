@@ -134,7 +134,7 @@ export default function AdminVideosPage() {
   const filtered = data?.filter(v => filter === 'ALL' || v.category === filter) || []
 
   return (
-    <div className="p-6 max-w-4xl mx-auto space-y-6">
+    <div className="lg:p-6 max-w-4xl mx-auto space-y-6">
       {(editItem === 'new') && (
         <VideoFormModal onSave={d => createMut.mutate(d)} onClose={() => setEditItem(null)} />
       )}

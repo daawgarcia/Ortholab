@@ -34,7 +34,7 @@ export default function PlanningFormPage() {
   })
 
   return (
-    <div className="p-6 max-w-4xl mx-auto space-y-6">
+    <div className="lg:p-6 max-w-4xl mx-auto space-y-6">
       <div className="flex items-center gap-3">
         <button onClick={() => navigate(`/patients/${patientId}`)} className="text-gray-400 hover:text-gray-600">
           <ChevronLeft className="w-5 h-5" />
@@ -49,7 +49,7 @@ export default function PlanningFormPage() {
         <div className="px-5 py-3 border-b bg-gray-50">
           <p className="text-sm font-semibold text-gray-700">Dentes</p>
         </div>
-        <div className="p-6 space-y-3">
+        <div className="lg:p-6 space-y-3">
           <DentalChart value={toothChart} onChange={setToothChart} />
         </div>
       </div>

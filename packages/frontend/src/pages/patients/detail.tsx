@@ -239,7 +239,7 @@ function WorkflowTab({ cases, patientId }: { cases: any[]; patientId: string }) 
       ) : (
         <>
           {openCases.length === 0 ? (
-            <div className="p-6 space-y-3">
+            <div className="lg:p-6 space-y-3">
               {draftCases.length > 0 ? (
                 <div className="space-y-4">
                   <div className="bg-blue-50 border border-blue-200 rounded-lg text-blue-700 p-4">
@@ -1012,7 +1012,7 @@ export default function PatientDetailPage() {
           </h1>
           <p className="text-sm text-gray-400">{patient.dentist?.name}{patient.dentist?.clinic ? ` · ${patient.dentist.clinic}` : ''}</p>
         </div>
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+        <div className="w-full sm:w-auto sm:ml-auto flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-3">
           <SaldoSeriesSelo patientId={id!} />
           <Button size="sm" variant="outline" onClick={() => navigate(`/patients/${id}/edit`)}>Editar</Button>
         </div>

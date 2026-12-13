@@ -81,7 +81,7 @@ function WorkflowList({
   }
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="lg:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold tracking-tight text-gray-500 uppercase">{title}</h1>
         <AbasPais valor={pais} onChange={setPais} />
@@ -255,7 +255,7 @@ export function ExpeditionPage() {
   const cases = data?.cases || []
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="lg:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold tracking-tight text-gray-500 uppercase">Expedição</h1>
         <AbasPais valor={pais} onChange={setPais} />

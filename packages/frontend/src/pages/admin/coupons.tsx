@@ -78,7 +78,7 @@ export default function AdminCouponsPage() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="lg:p-6 space-y-6">
       <h1 className="text-2xl font-bold tracking-tight">Admin - Cupons</h1>
 
       <div className="rounded-lg border bg-blue-50 p-4 text-sm text-blue-900">

@@ -66,7 +66,7 @@ export default function PatientsPage() {
   const patients = data?.patients || []
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="lg:p-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           {params.get('dentistId') && dentistaAtual ? (
@@ -88,8 +88,8 @@ export default function PatientsPage() {
         </Button>
       </div>
 
-      <div className="flex gap-3">
-        <div className="relative flex-1 max-w-md">
+      <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">
+        <div className="relative flex-1 sm:max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <Input
             placeholder={params.get('dentistId') ? 'Buscar entre os pacientes deste dentista: nome ou nº da caixa' : 'Nome do paciente, nº da caixa ou dentista (aceita erro de digitação)'}
@@ -98,7 +98,7 @@ export default function PatientsPage() {
             className="pl-9"
           />
         </div>
-        {!params.get('dentistId') && <div className="relative max-w-sm">
+        {!params.get('dentistId') && <div className="relative sm:max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <Input
             placeholder="Buscar dentista por nome..."
@@ -111,7 +111,7 @@ export default function PatientsPage() {
           <select
             value={dentistId}
             onChange={e => setDentistId(e.target.value)}
-            className="border rounded-md px-3 py-2 text-sm text-gray-700 bg-white min-w-[220px]"
+            className="border rounded-md px-3 py-2 text-sm text-gray-700 bg-white w-full sm:w-auto sm:min-w-[220px]"
           >
             <option value="">Todos os dentistas</option>
             {dentistsData.dentists.map((d: any) => (
@@ -124,7 +124,7 @@ export default function PatientsPage() {
       <div className="border rounded-lg bg-white shadow-sm overflow-hidden">
         <div className="grid grid-cols-[1fr_auto_auto_auto] gap-0 divide-y">
           <div className="contents">
-            <div className="px-5 py-3 text-xs font-semibold text-gray-500 uppercase bg-gray-50 col-span-4 grid grid-cols-[1fr_220px_60px] gap-4">
+            <div className="hidden px-5 py-3 text-xs font-semibold text-gray-500 uppercase bg-gray-50 col-span-4 sm:grid grid-cols-[1fr_220px_60px] gap-4">
               <span>Nome</span>
               <span>Dentista</span>
               <span>Status</span>
@@ -144,9 +144,9 @@ export default function PatientsPage() {
               <button
                 key={p.id}
                 onClick={() => navigate(`/patients/${p.id}`)}
-                className="col-span-4 grid grid-cols-[1fr_220px_60px] gap-4 px-5 py-3.5 text-left hover:bg-gray-50 transition-colors items-center"
+                className="col-span-4 grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 px-4 py-3 sm:grid-cols-[1fr_220px_60px] sm:gap-4 sm:px-5 sm:py-3.5 text-left hover:bg-gray-50 transition-colors items-center"
               >
-                <span className="flex items-center gap-2">
+                <span className="col-span-2 sm:col-span-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                   <UserCircle className="w-5 h-5 text-gray-300 shrink-0" />
                   <span className="font-medium text-gray-900 text-sm">{p.name}</span>
                   {treatmentLabel && (
@@ -156,7 +156,7 @@ export default function PatientsPage() {
                   )}
                   {['M', 'F', 'male', 'female'].includes(p.gender) && <span className="text-xs text-gray-400">{p.gender === 'M' || p.gender === 'male' ? 'Masc' : 'Fem'}</span>}
                 </span>
-                <span className="text-sm text-gray-500 truncate">{p.dentist?.name || '—'}</span>
+                <span className="text-sm text-gray-500 truncate pl-7 sm:pl-0">{p.dentist?.name || '—'}</span>
                 <span className={`text-xs font-medium ${p.active ? 'text-green-600' : 'text-gray-400'}`}>
                   {p.active ? 'Ativo' : 'Inativo'}
                 </span>
