@@ -1012,6 +1012,8 @@ const PADROES: Array<[RegExp, (...m: string[]) => string]> = [
   [/^ \((.+)\)$/, (_, d) => ` (${d})`],
   [/^Prazo de produção: (\d+) dias$/, (_, n) => `Plazo de producción: ${n} días`],
   [/^(\d+x) de (R\$ ?[\d.,]+)$/, (_, n, v) => `${n} de ${v}`],
+  [/^= (\d+) a (\d+) alinhadores$/, (_, a, b) => `= ${a} a ${b} alineadores`],
+  [/^(\d+) séries \((\d+) alinhadores\)$/, (_, a, b) => `${a} series (${b} alineadores)`],
 ]
 
 export function traduzir(texto: string, idioma: Idioma): string {

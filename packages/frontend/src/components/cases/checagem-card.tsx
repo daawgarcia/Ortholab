@@ -30,8 +30,9 @@ function Arcada({ nome, fase, estimativa }: { nome: string; fase?: number; estim
       <p className="text-2xl font-semibold text-gray-900 tabular-nums">
         {estimativa ? `${estimativa.min} – ${estimativa.max}` : '—'} <span className="text-sm font-normal text-gray-500">séries</span>
       </p>
+      {estimativa && <p className="text-xs text-gray-500 tabular-nums">{`= ${estimativa.min * 2} a ${estimativa.max * 2} alinhadores`}</p>}
       <p className="mt-1 text-xs text-gray-600">
-        Produção nesta fase: <strong className="tabular-nums">{fase != null ? `${fase} séries` : '—'}</strong>
+        Produção nesta fase: <strong className="tabular-nums">{fase != null ? `${fase} séries (${fase * 2} alinhadores)` : '—'}</strong>
       </p>
     </div>
   )
