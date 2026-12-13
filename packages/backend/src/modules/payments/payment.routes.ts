@@ -154,6 +154,8 @@ export async function paymentRoutes(fastify: FastifyInstance) {
     const { paymentId } = request.params as { paymentId: string }
     const payment = await fastify.prisma.payment.findUnique({ where: { id: paymentId } })
     if (!payment) return reply.status(404).send({ error: 'Pagamento não encontrado' })
+    const quem = request.user as JwtPayload
+    if (quem.role === Role.DENTIST && payment.dentistId !== quem.id) return reply.status(403).send({ error: 'Acesso negado' })
 
     if (payment.transactionId && fastify.rede.isConfigured) {
       try {

@@ -514,6 +514,8 @@ export async function patientRoutes(fastify: FastifyInstance) {
     const user = request.user as JwtPayload
     const patient = await getAccessiblePatient(id, user)
     if (!patient || patient === 'FORBIDDEN') return { photos: [] }
+    // Fotos restritas são só da equipe: o dentista nunca recebe
+    if (user.role === Role.DENTIST && isPrivate === 'true') return { photos: [] }
 
     const photos = await fastify.prisma.photo.findMany({
       where: { patientId: id, isPrivate: isPrivate === 'true' },
@@ -537,7 +539,7 @@ export async function patientRoutes(fastify: FastifyInstance) {
 
     for await (const part of parts) {
       if (part.type === 'field' && part.fieldname === 'isPrivate') {
-        isPrivate = part.value === 'true'
+        isPrivate = part.value === 'true' && user.role !== Role.DENTIST
       } else if (part.type === 'file') {
         const chunks: Buffer[] = []
         for await (const chunk of part.file) chunks.push(chunk)
@@ -581,8 +583,15 @@ export async function patientRoutes(fastify: FastifyInstance) {
     return reply.status(201).send({ photos: saved, failed })
   })
 
-  fastify.delete('/:id/photos/:photoId', { preHandler: authenticate }, async (request) => {
-    const { photoId } = request.params as { id: string; photoId: string }
+  fastify.delete('/:id/photos/:photoId', { preHandler: authenticate }, async (request, reply) => {
+    const { id, photoId } = request.params as { id: string; photoId: string }
+    const user = request.user as JwtPayload
+    const patient = await getAccessiblePatient(id, user)
+    if (!patient) return reply.status(404).send({ error: 'Paciente não encontrado' })
+    if (patient === 'FORBIDDEN') return reply.status(403).send({ error: 'Acesso negado' })
+    const foto = await fastify.prisma.photo.findUnique({ where: { id: photoId }, select: { patientId: true, isPrivate: true } })
+    if (!foto || foto.patientId !== id) return reply.status(404).send({ error: 'Foto não encontrada' })
+    if (foto.isPrivate && user.role === Role.DENTIST) return reply.status(403).send({ error: 'Acesso negado' })
     await fastify.prisma.photo.delete({ where: { id: photoId } })
     return { ok: true }
   })

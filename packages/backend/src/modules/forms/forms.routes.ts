@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify'
 import { authenticate, JwtPayload } from '../../plugins/auth'
 import { Role, EntryType } from '@prisma/client'
 import { EventMailer } from '../mailer/event-mailer'
+import { exigirPaciente } from '../acesso/paciente'
 import { createEntry } from '../entries/entry.routes'
 
 export async function formsRoutes(fastify: FastifyInstance) {
@@ -38,6 +39,7 @@ export async function formsRoutes(fastify: FastifyInstance) {
   fastify.post('/planning/:patientId', { preHandler: authenticate }, async (request, reply) => {
     const user = request.user as JwtPayload
     const { patientId } = request.params as { patientId: string }
+    if (!(await exigirPaciente(fastify.prisma, user, patientId, reply))) return
     const { formData } = request.body as any
     const form = await fastify.prisma.planningForm.create({
       data: { patientId, dentistId: user.id, formData },
@@ -72,6 +74,7 @@ export async function formsRoutes(fastify: FastifyInstance) {
   fastify.post('/completion/:patientId', { preHandler: authenticate }, async (request, reply) => {
     const user = request.user as JwtPayload
     const { patientId } = request.params as { patientId: string }
+    if (!(await exigirPaciente(fastify.prisma, user, patientId, reply))) return
     const { formData, contentionUpper, contentionLower, observations } = request.body as any
     const form = await fastify.prisma.completionForm.create({
       data: { patientId, dentistId: user.id, formData, contentionUpper, contentionLower, observations },
@@ -106,6 +109,7 @@ export async function formsRoutes(fastify: FastifyInstance) {
   fastify.post('/other-services/:patientId', { preHandler: authenticate }, async (request, reply) => {
     const user = request.user as JwtPayload
     const { patientId } = request.params as { patientId: string }
+    if (!(await exigirPaciente(fastify.prisma, user, patientId, reply))) return
     const { eaMio, eaAir, observations } = request.body as any
     // Ficha de novos produtos: EA MIO (arcada superior/inferior), EA AIR² e observações
     const mio = eaMio === 'upper' || eaMio === 'lower' ? eaMio : null

@@ -1,5 +1,6 @@
 import { FastifyInstance } from 'fastify'
 import { authenticate, JwtPayload } from '../../plugins/auth'
+import { exigirPaciente } from '../acesso/paciente'
 import { Role } from '@prisma/client'
 
 export async function clinicalRecordRoutes(fastify: FastifyInstance) {
@@ -45,6 +46,7 @@ export async function clinicalRecordRoutes(fastify: FastifyInstance) {
     })
 
     if (!patient) return reply.status(404).send({ error: 'Paciente não encontrado' })
+    if (!(await exigirPaciente(fastify.prisma, user, patientId, reply))) return
 
     const resolvedDentistId = user.role === Role.DENTIST ? user.id : (dentistId || patient.dentistId)
 
@@ -61,9 +63,12 @@ export async function clinicalRecordRoutes(fastify: FastifyInstance) {
     return reply.status(201).send(record)
   })
 
-  fastify.put('/:id', { preHandler: authenticate }, async (request) => {
+  fastify.put('/:id', { preHandler: authenticate }, async (request, reply) => {
     const { id } = request.params as { id: string }
     const { consultationAt, evaluation, activities, observations } = request.body as any
+    const atual = await fastify.prisma.clinicalRecord.findUnique({ where: { id }, select: { patientId: true } })
+    if (!atual) return reply.status(404).send({ error: 'Registro não encontrado' })
+    if (!(await exigirPaciente(fastify.prisma, request.user as JwtPayload, atual.patientId, reply))) return
 
     return fastify.prisma.clinicalRecord.update({
       where: { id },
@@ -71,8 +76,11 @@ export async function clinicalRecordRoutes(fastify: FastifyInstance) {
     })
   })
 
-  fastify.delete('/:id', { preHandler: authenticate }, async (request) => {
+  fastify.delete('/:id', { preHandler: authenticate }, async (request, reply) => {
     const { id } = request.params as { id: string }
+    const atual = await fastify.prisma.clinicalRecord.findUnique({ where: { id }, select: { patientId: true } })
+    if (!atual) return reply.status(404).send({ error: 'Registro não encontrado' })
+    if (!(await exigirPaciente(fastify.prisma, request.user as JwtPayload, atual.patientId, reply))) return
     await fastify.prisma.clinicalRecord.delete({ where: { id } })
     return { ok: true }
   })
