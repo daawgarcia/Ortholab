@@ -415,6 +415,9 @@ export function traduzir(texto: string, idioma: Idioma): string {
 // ---------------------------------------------------------------- tradutor da tela
 const originais = new WeakMap<Node, string>()
 const attrsOriginais = new WeakMap<Element, Record<string, string>>()
+// o que o próprio tradutor escreveu: o observador ignora essas mudanças, senão guardaria o espanhol como "original"
+const escritos = new WeakMap<Node, string>()
+const attrsEscritos = new WeakMap<Element, Record<string, string>>()
 const ATTRS = ['placeholder', 'title', 'aria-label']
 let observador: MutationObserver | null = null
 let idiomaAtual: Idioma = 'pt'
@@ -433,7 +436,7 @@ function traduzNo(no: Node) {
     const original = originais.get(no) ?? no.nodeValue ?? ''
     const alvo = idiomaAtual === 'es' ? traduzir(original, 'es') : original
     if (alvo !== original && !originais.has(no)) originais.set(no, original)
-    if (no.nodeValue !== alvo) no.nodeValue = alvo
+    if (no.nodeValue !== alvo) { escritos.set(no, alvo); no.nodeValue = alvo }
     return
   }
   if (no.nodeType !== Node.ELEMENT_NODE) return
@@ -445,7 +448,11 @@ function traduzNo(no: Node) {
     const original = salvos[a] ?? el.getAttribute(a) ?? ''
     const alvo = idiomaAtual === 'es' ? traduzir(original, 'es') : original
     if (alvo !== original && salvos[a] === undefined) { salvos[a] = original; attrsOriginais.set(el, salvos) }
-    if (el.getAttribute(a) !== alvo) el.setAttribute(a, alvo)
+    if (el.getAttribute(a) !== alvo) {
+      const e = attrsEscritos.get(el) || {}
+      e[a] = alvo; attrsEscritos.set(el, e)
+      el.setAttribute(a, alvo)
+    }
   }
   el.childNodes.forEach(traduzNo)
 }
@@ -458,13 +465,17 @@ export function aplicarIdioma(idioma: Idioma) {
     observador = new MutationObserver((muts) => {
       for (const m of muts) {
         if (m.type === 'characterData') {
+          if (escritos.get(m.target) === m.target.nodeValue) continue // mudança feita pelo próprio tradutor
           // texto novo vindo do React: esquece o original antigo e traduz de novo
           originais.delete(m.target)
+          escritos.delete(m.target)
           traduzNo(m.target)
         } else if (m.type === 'attributes') {
           const el = m.target as Element
+          const nome = m.attributeName
+          if (nome && attrsEscritos.get(el)?.[nome] === el.getAttribute(nome)) continue // feita pelo tradutor
           const salvos = attrsOriginais.get(el)
-          if (salvos && m.attributeName) delete salvos[m.attributeName]
+          if (salvos && nome) delete salvos[nome]
           traduzNo(el)
         } else m.addedNodes.forEach(traduzNo)
       }

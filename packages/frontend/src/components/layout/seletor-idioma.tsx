@@ -28,13 +28,12 @@ export function SeletorIdioma({ escuro = false }: { escuro?: boolean }) {
   const trocar = async (novo: Idioma) => {
     if (novo === idioma) return
     try { localStorage.setItem(IDIOMA_LOCAL, novo) } catch { /* ignore */ }
+    // troca na hora, nos dois sentidos (o tradutor guarda os textos originais, sem recarregar a página)
+    aplicarIdioma(novo)
     if (user) {
-      try { await api.patch('/auth/me/idioma', { idioma: novo }) } catch { /* ignore */ }
       updateUser({ idioma: novo })
+      try { await api.patch('/auth/me/idioma', { idioma: novo }) } catch { /* ignore */ }
     }
-    // voltar ao português recarrega a página para restaurar os textos originais
-    if (novo === 'pt') window.location.reload()
-    else aplicarIdioma(novo)
   }
   const base = escuro ? 'text-white/60 hover:text-white' : 'text-gray-400 hover:text-gray-700'
   return (
