@@ -167,6 +167,7 @@ export async function etiquetasRoutes(fastify: FastifyInstance) {
       larguraInformada: String(cfg.larguraCm || ''),
       comprimentoInformado: String(cfg.comprimentoCm || ''),
       cienteObjetoNaoProibido: '1',
+      emiteDCe: 'S', // os Correios emitem a declaração de conteúdo eletrônica
       observacao: `Caso ${caso.caseNumber}`.slice(0, 50),
     }
     let pre: { id: string; codigoObjeto: string | null }

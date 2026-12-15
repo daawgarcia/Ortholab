@@ -85,29 +85,42 @@ export class CorreiosApi {
     return { id: String(j?.id || ''), codigoObjeto: j?.codigoObjeto || null }
   }
 
-  /** Gera o PDF da etiqueta (pedido assíncrono + download). Devolve o PDF em Buffer. */
+  /** Gera o PDF da etiqueta (pedido assíncrono + download). Devolve o PDF em Buffer.
+   *  Logo após criar, a pré-postagem fica "Pendente" enquanto os Correios emitem a DC-e (alguns segundos):
+   *  nesse caso (PPN-288) espera e pede de novo. */
   async etiquetaPdf(idPrePostagem: string): Promise<Buffer> {
-    const pedido = await this.chamar('POST', '/prepostagem/v1/prepostagens/rotulo/assincrono/pdf', {
-      idsPrePostagem: [idPrePostagem],
-      numeroCartaoPostagem: this.cartao,
-      tipoRotulo: 'P',
-      formatoRotulo: 'ET',
-      imprimeRemetente: 'S',
-      layoutImpressao: 'PADRAO',
-    })
-    const recibo = pedido?.idRecibo || pedido?.recibo || pedido?.id
-    if (!recibo) throw new Error('Os Correios não devolveram o recibo da etiqueta.')
-    for (let i = 0; i < 12; i++) {
-      await new Promise(res => setTimeout(res, i === 0 ? 1500 : 2500))
-      try {
-        const d = await this.chamar('GET', `/prepostagem/v1/prepostagens/rotulo/download/assincrono/${encodeURIComponent(recibo)}`)
-        const b64 = d?.dados || d?.arquivo || d?.conteudo
-        if (b64) return Buffer.from(String(b64), 'base64')
-      } catch (e: any) {
-        if (e?.status && e.status !== 404 && e.status !== 400 && e.status !== 202) throw e
+    const inicio = Date.now()
+    let ultimaMsg = ''
+    while (Date.now() - inicio < 75_000) {
+      const pedido = await this.chamar('POST', '/prepostagem/v1/prepostagens/rotulo/assincrono/pdf', {
+        idsPrePostagem: [idPrePostagem],
+        numeroCartaoPostagem: this.cartao,
+        tipoRotulo: 'P',
+        formatoRotulo: 'ET',
+        imprimeRemetente: 'S',
+        layoutImpressao: 'PADRAO',
+      })
+      const recibo = pedido?.idRecibo || pedido?.recibo
+      if (!recibo) throw new Error('Os Correios não devolveram o recibo da etiqueta.')
+      for (let i = 0; i < 4; i++) {
+        await new Promise(res => setTimeout(res, 2000))
+        let d: any = null
+        try {
+          d = await this.chamar('GET', `/prepostagem/v1/prepostagens/rotulo/download/assincrono/${encodeURIComponent(recibo)}`)
+        } catch (e: any) {
+          if (e?.status && ![202, 400, 404].includes(e.status)) throw e
+          continue
+        }
+        if (d?.dados) return Buffer.from(String(d.dados), 'base64')
+        ultimaMsg = String(d?.mensagem || '')
+        if (/PPN-288|Pendente/i.test(ultimaMsg)) break // ainda pendente: pede o rótulo de novo
+        if (ultimaMsg && !/processa|aguard/i.test(ultimaMsg)) throw new Error(ultimaMsg.slice(0, 300))
       }
+      await new Promise(res => setTimeout(res, 4000))
     }
-    throw new Error('Os Correios ainda estão gerando a etiqueta. Tente baixar de novo em alguns segundos.')
+    throw new Error(/PPN-288|Pendente/i.test(ultimaMsg)
+      ? 'Os Correios ainda estão liberando esta etiqueta (declaração de conteúdo). Tente "Imprimir etiqueta" de novo em 1 minuto.'
+      : 'Os Correios ainda estão gerando a etiqueta. Tente "Imprimir etiqueta" de novo em alguns segundos.')
   }
 
   async cancelarPrepostagem(id: string) {
