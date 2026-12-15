@@ -222,6 +222,7 @@ model Case {
   approvalVideos   CaseApprovalVideo[]
   approvalDocs     CaseApprovalDocument[]
   rastreios Rastreio[]
+  etiquetas Etiqueta[]
 }
 
 model Patient {
@@ -599,6 +600,24 @@ model Rastreio {
 
   @@unique([caseId, codigo])
   @@index([situacao, consultadoEm])
+}
+
+/// Etiqueta dos Correios gerada pelo Ortholab (pré-postagem)
+model Etiqueta {
+  id            String    @id @default(uuid())
+  caseId        String
+  idPrePostagem String    @unique
+  codigoObjeto  String?
+  codigoServico String
+  situacao      String    @default("ATIVA") // ATIVA | CANCELADA
+  destinatario  Json?
+  criadoPorId   String?
+  createdAt     DateTime  @default(now())
+  canceladaEm   DateTime?
+
+  case Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([caseId])
 }
 
 model WorkflowEvent {

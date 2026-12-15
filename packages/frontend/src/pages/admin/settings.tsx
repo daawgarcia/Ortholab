@@ -6,6 +6,7 @@ import { toast } from '@/hooks/use-toast'
 import { Mail, Link2 } from 'lucide-react'
 import { RedeConfigCard } from '@/components/admin/rede-config-card'
 import { CorreiosConfigCard } from '@/components/admin/correios-config-card'
+import { EtiquetaConfigCard } from '@/components/admin/etiqueta-config-card'
 
 export default function AdminSettingsPage() {
   const save = () => toast({ title: 'Configurações salvas!', description: 'Aplique via variáveis de ambiente no servidor.' })
@@ -15,6 +16,7 @@ export default function AdminSettingsPage() {
       <h1 className="text-2xl font-bold">Configurações</h1>
       <RedeConfigCard />
       <CorreiosConfigCard />
+      <EtiquetaConfigCard />
       <Card>
         <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Mail className="w-4 h-4" /> SMTP / E-mail</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">

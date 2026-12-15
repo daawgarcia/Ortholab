@@ -1,5 +1,6 @@
 import { TextoComRastreio } from '@/lib/rastreio'
 import { RastreioCaso } from '@/components/cases/rastreio-caso'
+import { EtiquetaCorreios } from '@/components/cases/etiqueta-correios'
 import { useEffect, useMemo, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -332,7 +333,10 @@ function WorkflowTab({ cases, patientId }: { cases: any[]; patientId: string }) 
                             {caseData?.checagem?.seriesFaseSuperior != null && <p className="mt-1 text-[11px] text-gray-500">PDF do planejamento: {caseData.checagem.seriesFaseSuperior ?? 0} séries sup. / {caseData.checagem.seriesFaseInferior ?? 0} inf. = {Number(caseData.checagem.seriesFaseSuperior ?? 0) * 2} / {Number(caseData.checagem.seriesFaseInferior ?? 0) * 2} alinhadores</p>}
                           </div>
                         )}
-                        <textarea value={notes} onChange={e => setNotes(e.target.value)} className="w-full border rounded text-xs px-3 py-2 resize-none" rows={2} placeholder="Observações (opcional)" />
+                        {currentStage === 8 && selectedCase && (
+                          <EtiquetaCorreios caseId={selectedCase} onCodigo={codigo => setNotes(n => (n.includes(codigo) ? n : [codigo, n].filter(Boolean).join(' ')))} />
+                        )}
+                        <textarea value={notes} onChange={e => setNotes(e.target.value)} className="w-full border rounded text-xs px-3 py-2 resize-none" rows={2} placeholder={currentStage === 8 ? "Código de rastreio (ou RETIRA)" : "Observações (opcional)"} />
                         <Button size="sm" className="w-full" onClick={() => advanceMutation.mutate()} disabled={advanceMutation.isPending}>
                           {advanceMutation.isPending ? 'Avançando...' : `Avançar: ${WORKFLOW_STAGES.find(s => s.n === currentStage + 1)?.label || 'Próxima Etapa'}`}
                         </Button>

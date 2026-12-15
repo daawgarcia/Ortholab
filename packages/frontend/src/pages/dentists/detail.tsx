@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import api from '@/lib/api'
+import { buscarCep, formatarCep } from '@/lib/cep'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -87,11 +88,15 @@ export default function DentistDetailPage() {
         <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
           {editing ? (
             <>
+              <Field label="CEP * (preenche o endereço)" value={form.deliveryZip} onChange={async v => {
+                set('deliveryZip', formatarCep(v))
+                const e = await buscarCep(v)
+                if (e) setForm((f: any) => ({ ...f, deliveryZip: formatarCep(v), deliveryStreet: e.logradouro || f.deliveryStreet, deliveryNeighborhood: e.bairro || f.deliveryNeighborhood, deliveryCity: e.cidade, deliveryState: e.uf }))
+              }} />
               <Field label="Rua *" value={form.deliveryStreet} onChange={v => set('deliveryStreet', v)} />
               <Field label="Número *" value={form.deliveryNumber} onChange={v => set('deliveryNumber', v)} />
               <Field label="Complemento" value={form.deliveryComplement} onChange={v => set('deliveryComplement', v)} />
               <Field label="Bairro" value={form.deliveryNeighborhood} onChange={v => set('deliveryNeighborhood', v)} />
-              <Field label="CEP *" value={form.deliveryZip} onChange={v => set('deliveryZip', v)} />
               <Field label="Cidade *" value={form.deliveryCity} onChange={v => set('deliveryCity', v)} />
               <Field label="UF" value={form.deliveryState} onChange={v => set('deliveryState', v)} />
               <Field label="Tel Comercial" value={form.deliveryPhone} onChange={v => set('deliveryPhone', v)} />

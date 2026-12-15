@@ -58,6 +58,62 @@ export class CorreiosApi {
     return this.cache.token
   }
 
+  get cartao() { return this.cfg?.cartao || '' }
+
+  private async chamar(metodo: string, caminho: string, corpo?: unknown) {
+    const token = await this.token()
+    const r = await fetch(`${BASE}${caminho}`, {
+      method: metodo,
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', ...(corpo ? { 'Content-Type': 'application/json' } : {}) },
+      body: corpo ? JSON.stringify(corpo) : undefined,
+      signal: AbortSignal.timeout(30000),
+    })
+    const txt = await r.text()
+    let j: any = null
+    try { j = txt ? JSON.parse(txt) : null } catch { /* não-JSON */ }
+    if (r.status === 401) this.cache = null
+    if (!r.ok) {
+      const msg = Array.isArray(j?.msgs) ? j.msgs.join(' ') : (j?.mensagem || j?.message || txt || '').toString()
+      throw Object.assign(new Error(msg.slice(0, 400) || `Correios ${r.status}`), { status: r.status })
+    }
+    return j
+  }
+
+  /** Cria a pré-postagem; devolve { id, codigoObjeto }. */
+  async prepostar(corpo: Record<string, unknown>): Promise<{ id: string; codigoObjeto: string | null }> {
+    const j = await this.chamar('POST', '/prepostagem/v1/prepostagens', { numeroCartaoPostagem: this.cartao, ...corpo })
+    return { id: String(j?.id || ''), codigoObjeto: j?.codigoObjeto || null }
+  }
+
+  /** Gera o PDF da etiqueta (pedido assíncrono + download). Devolve o PDF em Buffer. */
+  async etiquetaPdf(idPrePostagem: string): Promise<Buffer> {
+    const pedido = await this.chamar('POST', '/prepostagem/v1/prepostagens/rotulo/assincrono/pdf', {
+      idsPrePostagem: [idPrePostagem],
+      numeroCartaoPostagem: this.cartao,
+      tipoRotulo: 'P',
+      formatoRotulo: 'ET',
+      imprimeRemetente: 'S',
+      layoutImpressao: 'PADRAO',
+    })
+    const recibo = pedido?.idRecibo || pedido?.recibo || pedido?.id
+    if (!recibo) throw new Error('Os Correios não devolveram o recibo da etiqueta.')
+    for (let i = 0; i < 12; i++) {
+      await new Promise(res => setTimeout(res, i === 0 ? 1500 : 2500))
+      try {
+        const d = await this.chamar('GET', `/prepostagem/v1/prepostagens/rotulo/download/assincrono/${encodeURIComponent(recibo)}`)
+        const b64 = d?.dados || d?.arquivo || d?.conteudo
+        if (b64) return Buffer.from(String(b64), 'base64')
+      } catch (e: any) {
+        if (e?.status && e.status !== 404 && e.status !== 400 && e.status !== 202) throw e
+      }
+    }
+    throw new Error('Os Correios ainda estão gerando a etiqueta. Tente baixar de novo em alguns segundos.')
+  }
+
+  async cancelarPrepostagem(id: string) {
+    await this.chamar('DELETE', `/prepostagem/v1/prepostagens/${encodeURIComponent(id)}`)
+  }
+
   async rastrear(codigo: string): Promise<ResultadoRastro> {
     const token = await this.token()
     const r = await fetch(`${BASE}/srorastro/v1/objetos/${encodeURIComponent(codigo)}?resultado=T`, {
