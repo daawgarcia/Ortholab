@@ -81,14 +81,14 @@ function PacotesPerdidos() {
           {[['pendente', 'A lançar no Protheus'], ['lancado', 'Já lançados'], ['', 'Todos']].map(([v, l]) => (
             <button key={v} onClick={() => setStatus(v)} className={`rounded-full px-3 py-1 text-xs ring-1 ${status === v ? 'bg-primary text-white ring-primary' : 'ring-gray-200 text-gray-600'}`}>{l}</button>
           ))}
-          <span className="w-full md:w-auto md:ml-auto text-xs text-muted-foreground">Marcados pelo laboratório/admin em cada caso (Perdeu MID / Perdeu FULL)</span>
+          <span className="w-full md:w-auto md:ml-auto text-xs text-muted-foreground">Marcados pelo laboratório/admin em cada caso (Descontinuar MID / Descontinuar FULL)</span>
         </div>
         {isLoading ? <div className="py-10 text-center text-sm text-muted-foreground">Carregando...</div> :
           itens.length === 0 ? <div className="py-10 text-center text-sm text-muted-foreground">Nada por aqui.</div> : (
           <div className="divide-y">
             {itens.map((i: any) => (
               <div key={i.id} className="grid grid-cols-2 gap-x-3 gap-y-2 px-4 py-3 md:grid-cols-12 md:gap-4 md:px-6 items-center text-sm">
-                <div className="col-span-2 md:col-span-1"><span className="rounded bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700">Perdeu {i.tipo}</span></div>
+                <div className="col-span-2 md:col-span-1"><span className="rounded bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700">{`${i.tipo} descontinuado`}</span></div>
                 <div className="col-span-2 md:col-span-3"><Link to={`/cases/${i.case?.id}`} className="font-medium text-primary hover:underline">{i.case?.patientName}</Link><p className="text-xs text-muted-foreground">Caso #{i.case?.caseNumber}{i.case?.patient?.boxNumber ? ` · caixa ${i.case.patient.boxNumber}` : ''}</p></div>
                 <div className="col-span-2 md:col-span-3"><p>{i.case?.dentist?.name}</p><p className="text-xs text-muted-foreground">{i.case?.dentist?.totvsCode ? `Protheus ${i.case.dentist.totvsCode}${i.case.dentist.totvsLoja ? '/' + i.case.dentist.totvsLoja : ''} · ` : ''}{i.case?.dentist?.cnpj || i.case?.dentist?.cpf || ''}</p></div>
                 <div className="col-span-2 md:col-span-3 text-xs text-muted-foreground">Marcado por {i.marcadoPor} em {formatDate(i.marcadoEm)}{i.motivo ? ` · ${i.motivo}` : ''}{i.totvsEm ? <><br />Lançado {i.totvsPor ? `por ${i.totvsPor} ` : ''}em {formatDate(i.totvsEm)}</> : null}</div>
@@ -155,7 +155,7 @@ export default function FinancialPage() {
       <div className="flex gap-2 border-b">
         <button onClick={() => setParams({})} className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${aba === 'faturar' ? 'border-primary text-primary' : 'border-transparent text-gray-500'}`}>Casos a faturar</button>
         <button onClick={() => setParams({ aba: 'pacotes' })} className={`-mb-px inline-flex items-center gap-1.5 border-b-2 px-4 py-2 text-sm font-medium ${aba === 'pacotes' ? 'border-primary text-primary' : 'border-transparent text-gray-500'}`}>
-          <PackageX className="h-4 w-4" /> Pacotes perdidos {pp?.pendentes ? <span className="rounded-full bg-rose-600 px-1.5 text-[11px] font-bold text-white">{pp.pendentes}</span> : null}
+          <PackageX className="h-4 w-4" /> Pacotes descontinuados {pp?.pendentes ? <span className="rounded-full bg-rose-600 px-1.5 text-[11px] font-bold text-white">{pp.pendentes}</span> : null}
         </button>
       </div>
 

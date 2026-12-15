@@ -13,7 +13,7 @@ const STATUS: Record<string, { txt: string; cls: string }> = {
 }
 const fmt = (d?: string) => (d ? new Date(d).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }) : '')
 
-/** Botões "Perdeu MID" / "Perdeu FULL" — só a equipe vê; admin e laboratório clicam. Nunca aparece para o dentista. */
+/** Botões "Descontinuar MID" / "Descontinuar FULL" — só a equipe vê; admin e laboratório clicam. Nunca aparece para o dentista. */
 export function PacotePerdidoCard({ caseId }: { caseId: string }) {
   const { user } = useAuthStore()
   const qc = useQueryClient()
@@ -28,7 +28,7 @@ export function PacotePerdidoCard({ caseId }: { caseId: string }) {
   const recarregar = () => { qc.invalidateQueries({ queryKey: ['pacote-perdido', caseId] }); qc.invalidateQueries({ queryKey: ['pacotes-perdidos'] }) }
   const marcar = useMutation({
     mutationFn: () => api.post(`/pacotes-perdidos/caso/${caseId}`, { tipo, motivo }),
-    onSuccess: () => { toast({ title: `Marcado: Perdeu ${tipo}`, description: 'O financeiro foi avisado para lançar no Protheus.' }); setTipo(null); setMotivo(''); recarregar() },
+    onSuccess: () => { toast({ title: `Pacote ${tipo} descontinuado`, description: 'O financeiro foi avisado para lançar no Protheus.' }); setTipo(null); setMotivo(''); recarregar() },
     onError: (e: any) => toast({ variant: 'destructive', title: 'Não foi possível marcar', description: e?.response?.data?.error }),
   })
   const desfazer = useMutation({
@@ -47,7 +47,7 @@ export function PacotePerdidoCard({ caseId }: { caseId: string }) {
     <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
       <div className="flex flex-wrap items-center gap-2">
         <PackageX className="w-4 h-4 text-rose-600" />
-        <p className="text-sm font-semibold text-gray-800">Pacote perdido</p>
+        <p className="text-sm font-semibold text-gray-800">Pacote Descontinuado</p>
         <span className="text-[11px] text-gray-400">uso interno · o dentista não vê</span>
         {!ativo && (
           <div className="ml-auto flex gap-2">
@@ -55,7 +55,7 @@ export function PacotePerdidoCard({ caseId }: { caseId: string }) {
               <button key={t} type="button" disabled={!data.podeMarcar} onClick={() => setTipo(t)}
                 title={data.podeMarcar ? '' : 'Só admin e laboratório podem marcar'}
                 className="rounded-md border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50">
-                Perdeu {t}
+                Descontinuar {t}
               </button>
             ))}
           </div>
@@ -64,7 +64,7 @@ export function PacotePerdidoCard({ caseId }: { caseId: string }) {
 
       {ativo ? (
         <div className="mt-3 rounded-lg bg-rose-50 p-3 ring-1 ring-rose-200">
-          <p className="text-sm font-semibold text-rose-800">Perdeu {ativo.tipo}</p>
+          <p className="text-sm font-semibold text-rose-800">{`Pacote ${ativo.tipo} descontinuado`}</p>
           <p className="text-xs text-gray-600">Marcado por {ativo.marcadoPor || '—'} em {fmt(ativo.marcadoEm)}{ativo.motivo ? ` · ${ativo.motivo}` : ''}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${STATUS[ativo.totvsStatus]?.cls || ''}`}>{STATUS[ativo.totvsStatus]?.txt || ativo.totvsStatus}</span>
@@ -75,21 +75,21 @@ export function PacotePerdidoCard({ caseId }: { caseId: string }) {
               </button>
             )}
             {data.podeMarcar && (
-              <button type="button" onClick={() => window.confirm('Desfazer a marcação de pacote perdido?') && desfazer.mutate(ativo.id)} className="ml-auto inline-flex items-center gap-1 text-[11px] text-gray-500 hover:text-gray-800">
+              <button type="button" onClick={() => window.confirm('Desfazer a marcação de pacote descontinuado?') && desfazer.mutate(ativo.id)} className="ml-auto inline-flex items-center gap-1 text-[11px] text-gray-500 hover:text-gray-800">
                 <Undo2 className="w-3.5 h-3.5" /> Desfazer
               </button>
             )}
           </div>
         </div>
       ) : (
-        <p className="mt-2 text-xs text-gray-500">Use quando o dentista perder o pacote deste caso. O financeiro é avisado na hora para lançar no Protheus.</p>
+        <p className="mt-2 text-xs text-gray-500">Use quando o pacote deste caso for descontinuado. O financeiro é avisado na hora para lançar no Protheus.</p>
       )}
 
       {historico.length > 0 && (
         <details className="mt-2 text-xs text-gray-500">
           <summary className="cursor-pointer">Histórico ({historico.length})</summary>
           <ul className="mt-1 space-y-1">
-            {historico.map((h: any) => <li key={h.id}>Perdeu {h.tipo} · {fmt(h.marcadoEm)} por {h.marcadoPor}{h.desfeitoEm ? ` · desfeito ${fmt(h.desfeitoEm)} por ${h.desfeitoPor}` : ''}</li>)}
+            {historico.map((h: any) => <li key={h.id}>{`Pacote ${h.tipo} descontinuado`} · {fmt(h.marcadoEm)} por {h.marcadoPor}{h.desfeitoEm ? ` · desfeito ${fmt(h.desfeitoEm)} por ${h.desfeitoPor}` : ''}</li>)}
           </ul>
         </details>
       )}
@@ -97,13 +97,13 @@ export function PacotePerdidoCard({ caseId }: { caseId: string }) {
       {tipo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setTipo(null)}>
           <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl space-y-3" onClick={e => e.stopPropagation()}>
-            <h3 className="font-semibold text-gray-900">Confirmar "Perdeu {tipo}"?</h3>
-            <p className="text-sm text-gray-600">O caso fica marcado como pacote {tipo} perdido e o financeiro é avisado para lançar no Protheus. O dentista não é notificado.</p>
+            <h3 className="font-semibold text-gray-900">{`Descontinuar o pacote ${tipo}?`}</h3>
+            <p className="text-sm text-gray-600">O pacote deste caso fica marcado como descontinuado e o financeiro é avisado para lançar no Protheus. O dentista não é notificado.</p>
             <textarea value={motivo} onChange={e => setMotivo(e.target.value)} rows={3} placeholder="Motivo (opcional)" className="w-full rounded-md border px-3 py-2 text-sm" />
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setTipo(null)} className="rounded-md border px-3 py-1.5 text-sm">Cancelar</button>
               <button type="button" disabled={marcar.isPending} onClick={() => marcar.mutate()} className="inline-flex items-center gap-1 rounded-md bg-rose-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">
-                {marcar.isPending && <Loader2 className="w-4 h-4 animate-spin" />} Confirmar Perdeu {tipo}
+                {marcar.isPending && <Loader2 className="w-4 h-4 animate-spin" />} {`Descontinuar ${tipo}`}
               </button>
             </div>
           </div>

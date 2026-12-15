@@ -375,6 +375,7 @@ const ES: Record<string, string> = {
   'paciente(s) cadastrado(s)': 'paciente(s) registrado(s)',
   'paciente(s) deste dentista ·': 'paciente(s) de este dentista ·',
   // ---- completado em 13/12/2026 (todas as telas)
+  'Pacote Descontinuado': 'Paquete Descontinuado', 'Descontinuar': 'Descontinuar', 'Use quando o pacote deste caso for descontinuado. O financeiro é avisado na hora para lançar no Protheus.': 'Úsalo cuando el paquete de este caso sea descontinuado. Finanzas recibe el aviso al instante para registrarlo en Protheus.', 'O pacote deste caso fica marcado como descontinuado e o financeiro é avisado para lançar no Protheus. O dentista não é notificado.': 'El paquete de este caso queda marcado como descontinuado y Finanzas recibe el aviso para registrarlo en Protheus. El dentista no es notificado.', 'Desfazer a marcação de pacote descontinuado?': '¿Deshacer la marcación de paquete descontinuado?', 'Marcados pelo laboratório/admin em cada caso (Descontinuar MID / Descontinuar FULL)': 'Marcados por el laboratorio/admin en cada caso (Descontinuar MID / Descontinuar FULL)', 'Pacotes descontinuados': 'Paquetes descontinuados',
   'Crie uma nova senha': 'Cree una nueva contraseña', 'Senha atual': 'Contraseña actual', 'Repita a nova senha': 'Repita la nueva contraseña', 'Pelo menos 10 caracteres': 'Al menos 10 caracteres', 'Uma letra maiúscula': 'Una letra mayúscula', 'Uma letra minúscula': 'Una letra minúscula', 'Um número': 'Un número', 'As duas senhas iguais': 'Las dos contraseñas iguales', 'Salvar nova senha': 'Guardar nueva contraseña', 'Senha alterada': 'Contraseña cambiada', 'Entre de novo com a nova senha.': 'Ingrese de nuevo con la nueva contraseña.', 'Não foi possível trocar a senha': 'No fue posible cambiar la contraseña', 'Por segurança, é preciso trocar a senha antes de continuar no Ortholab 2.': 'Por seguridad, es necesario cambiar la contraseña antes de continuar en Ortholab 2.',
   'Postado em': 'Despachado el', 'Último evento:': 'Último evento:',
   'Abrir a ficha do paciente': 'Abrir la ficha del paciente',
@@ -1020,6 +1021,9 @@ const PADROES: Array<[RegExp, (...m: string[]) => string]> = [
   [/^(\d+) sup \+ (\d+) inf alinhadores(.*)$/, (_, a, b, r) => `${a} sup + ${b} inf alineadores${r.replace('guia(s)', 'guía(s)')}`],
   [/^Planejamento: (\d+) sup \+ (\d+) inf alinhadores$/, (_, a, b) => `Planificación: ${a} sup + ${b} inf alineadores`],
   [/^(.+), por segurança, é preciso trocar a senha antes de continuar no Ortholab 2\.$/, (_, n) => `${n}, por seguridad, es necesario cambiar la contraseña antes de continuar en Ortholab 2.`],
+  [/^Pacote (MID|FULL) descontinuado$/, (_, t) => `Paquete ${t} descontinuado`],
+  [/^Descontinuar o pacote (MID|FULL)\?$/, (_, t) => `¿Descontinuar el paquete ${t}?`],
+  [/^Descontinuar (MID|FULL)$/, (_, t) => `Descontinuar ${t}`],
 ]
 
 export function traduzir(texto: string, idioma: Idioma): string {

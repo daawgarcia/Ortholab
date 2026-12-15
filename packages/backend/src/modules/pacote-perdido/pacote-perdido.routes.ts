@@ -3,7 +3,7 @@ import { Role } from '@prisma/client'
 import { authenticate, JwtPayload } from '../../plugins/auth'
 
 /**
- * "Perdeu MID" / "Perdeu FULL" — o dentista perdeu o pacote do caso.
+ * "Descontinuar MID" / "Descontinuar FULL" — o pacote do caso foi descontinuado.
  * - Só a equipe interna vê (dentista nunca).
  * - Só ADMIN e LAB_TECH marcam ou desfazem.
  * - O financeiro é avisado e, enquanto a integração com o Protheus não estiver ligada,
@@ -53,17 +53,17 @@ export async function pacotePerdidoRoutes(fastify: FastifyInstance) {
     }
   })
 
-  // marcar Perdeu MID / Perdeu FULL
+  // marcar Descontinuar MID / Descontinuar FULL
   fastify.post('/caso/:caseId', { preHandler: authenticate }, async (request, reply) => {
     const user = request.user as JwtPayload
-    if (!PODE_MARCAR.includes(user.role)) return reply.status(403).send({ error: 'Só admin e laboratório podem marcar pacote perdido' })
+    if (!PODE_MARCAR.includes(user.role)) return reply.status(403).send({ error: 'Só admin e laboratório podem marcar pacote descontinuado' })
     const { caseId } = request.params as { caseId: string }
     const { tipo, motivo } = (request.body as any) || {}
     if (!['MID', 'FULL'].includes(tipo)) return reply.status(400).send({ error: 'Tipo inválido (MID ou FULL)' })
     const caso = await fastify.prisma.case.findUnique({ where: { id: caseId }, include: { patient: true, dentist: true } })
     if (!caso) return reply.status(404).send({ error: 'Caso não encontrado' })
     const ativo = await fastify.prisma.pacotePerdido.findFirst({ where: { caseId, desfeitoEm: null } })
-    if (ativo) return reply.status(400).send({ error: `Este caso já está marcado como "Perdeu ${ativo.tipo}". Desfaça antes de marcar outro.` })
+    if (ativo) return reply.status(400).send({ error: `Este caso já está marcado como "Pacote ${ativo.tipo} descontinuado". Desfaça antes de marcar outro.` })
 
     let registro = await fastify.prisma.pacotePerdido.create({
       data: { caseId, tipo, motivo: motivo ? String(motivo).slice(0, 500) : null, marcadoPorId: user.id },
@@ -77,7 +77,7 @@ export async function pacotePerdidoRoutes(fastify: FastifyInstance) {
     if (fin.length) {
       await fastify.prisma.notification.createMany({
         data: fin.filter(f => f.id !== user.id).map(f => ({
-          userId: f.id, title: `Perdeu ${tipo}`,
+          userId: f.id, title: `Pacote ${tipo} descontinuado`,
           message: `${caso.patientName}${caso.patient?.boxNumber ? ` (caixa ${caso.patient.boxNumber})` : ''} — ${caso.dentist?.name || ''}. ${envio.status === 'ENVIADO' ? 'Já enviado ao Protheus.' : 'Lançar no Protheus.'}`,
           link: `/financial?aba=pacotes`,
         })),
