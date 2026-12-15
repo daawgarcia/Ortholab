@@ -6,7 +6,7 @@ import { Loader2, Printer, Tag, XCircle, AlertTriangle, Store } from 'lucide-rea
 
 /** Baixa o PDF da etiqueta (com o login) e abre/salva. */
 export async function baixarEtiqueta(id: string, codigo?: string | null) {
-  const r = await api.get(`/etiquetas/${id}/pdf`, { responseType: 'blob' })
+  const r = await api.get(`/etiquetas/${id}/pdf`, { responseType: 'blob', timeout: 100_000 })
   const url = URL.createObjectURL(new Blob([r.data], { type: 'application/pdf' }))
   const a = document.createElement('a')
   a.href = url
