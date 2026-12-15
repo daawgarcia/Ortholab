@@ -50,10 +50,18 @@ interface RedeCreateTransactionParams {
   capture?: boolean        // default true
 }
 
+/** Rede desligou o HTTP Basic (API v1) em 05/01/2026: agora é OAuth 2.0 (client_credentials) + API v2.
+ *  PV = clientId, Chave de Integração = clientSecret. */
+const URLS = {
+  production: { token: 'https://api.userede.com.br/redelabs/oauth2/token', api: 'https://api.userede.com.br/erede/v2' },
+  sandbox: { token: 'https://rl7-sandbox-api.useredecloud.com.br/oauth2/token', api: 'https://sandbox-erede.useredecloud.com.br/v2' },
+} as const
+
 class RedeService {
   private pv = ''
   private token = ''
   private baseUrl = ''
+  private cache: { token: string; expira: number } | null = null
   /** 'sandbox' | 'production' */
   ambiente: 'sandbox' | 'production' = 'sandbox'
   /** valor exato do cabeçalho Authorization que a Rede manda no aviso de PIX */
@@ -77,27 +85,60 @@ class RedeService {
     this.token = c.token
     this.ambiente = c.ambiente
     if (c.webhookAuth !== undefined) this.webhookAuth = c.webhookAuth
-    this.baseUrl = c.ambiente === 'production'
-      ? 'https://api.userede.com.br/erede/v1'
-      : 'https://api.userede.com.br/desenvolvedores/v1'
+    this.baseUrl = URLS[c.ambiente].api
+    this.cache = null
   }
 
   get pvAtual() { return this.pv }
   get tokenAtual() { return this.token }
   get finalChave() { return this.token ? this.token.slice(-4) : '' }
 
+  /** Gera o access_token da Rede (OAuth 2.0 client_credentials). */
+  static async obterToken(pv: string, chave: string, ambiente: 'sandbox' | 'production'): Promise<{ token: string; expiraEm: number }> {
+    const url = URLS[ambiente].token
+    const basic = 'Basic ' + Buffer.from(`${pv}:${chave}`).toString('base64')
+    const tentar = (corpo: string, comBasic: boolean) => fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...(comBasic ? { Authorization: basic } : {}) },
+      body: corpo,
+      signal: AbortSignal.timeout(15000),
+    })
+    let r = await tentar('grant_type=client_credentials', true)
+    if (r.status === 400 || r.status === 401) {
+      // alguns ambientes pedem as credenciais no corpo
+      r = await tentar(new URLSearchParams({ grant_type: 'client_credentials', client_id: pv, client_secret: chave }).toString(), false)
+    }
+    const txt = await r.text()
+    let j: any = {}
+    try { j = JSON.parse(txt) } catch { /* resposta não-JSON */ }
+    if (!r.ok || !j.access_token) {
+      const e: any = new Error(`Rede OAuth ${r.status}: ${(j.error_description || j.error || txt || '').toString().slice(0, 200)}`)
+      e.status = r.status
+      throw e
+    }
+    const segundos = Number(j.expires_in) > 0 ? Number(j.expires_in) : 1440
+    return { token: String(j.access_token), expiraEm: Date.now() + segundos * 1000 }
+  }
+
   /**
    * Confere se PV e chave são aceitos pela Rede sem criar cobrança:
-   * consulta uma referência que não existe — 401/403 = credencial recusada.
+   * gera o token OAuth e consulta uma referência que não existe.
    */
   static async testar(pv: string, token: string, ambiente: 'sandbox' | 'production'): Promise<{ ok: boolean; status: number; mensagem: string }> {
-    const base = ambiente === 'production' ? 'https://api.userede.com.br/erede/v1' : 'https://api.userede.com.br/desenvolvedores/v1'
+    let acesso: string
     try {
-      const r = await fetch(`${base}/transactions?reference=testeconexao0001`, {
-        headers: { Authorization: 'Basic ' + Buffer.from(`${pv}:${token}`).toString('base64') },
+      acesso = (await RedeService.obterToken(pv, token, ambiente)).token
+    } catch (e: any) {
+      if (e?.status === 400 || e?.status === 401 || e?.status === 403) return { ok: false, status: e.status, mensagem: 'A Rede recusou o PV ou a chave de integração.' }
+      if (e?.status >= 500) return { ok: false, status: e.status, mensagem: 'A Rede está instável no momento. Tente de novo em alguns minutos.' }
+      return { ok: false, status: 0, mensagem: 'Não foi possível falar com a Rede (tempo esgotado).' }
+    }
+    try {
+      const r = await fetch(`${URLS[ambiente].api}/transactions?reference=testeconexao0001`, {
+        headers: { Authorization: `Bearer ${acesso}` },
         signal: AbortSignal.timeout(15000),
       })
-      if (r.status === 401 || r.status === 403) return { ok: false, status: r.status, mensagem: 'A Rede recusou o PV ou a chave de integração.' }
+      if (r.status === 401 || r.status === 403) return { ok: false, status: r.status, mensagem: 'A chave foi aceita, mas a filial não está liberada para o e.Rede. Fale com a Rede para habilitar o e-commerce nessa filial.' }
       if (r.status >= 500) return { ok: false, status: r.status, mensagem: 'A Rede está instável no momento. Tente de novo em alguns minutos.' }
       return { ok: true, status: r.status, mensagem: 'Conexão com a Rede funcionando.' }
     } catch {
@@ -109,8 +150,13 @@ class RedeService {
     return !!this.pv && !!this.token
   }
 
-  private get authHeader(): string {
-    return 'Basic ' + Buffer.from(`${this.pv}:${this.token}`).toString('base64')
+  /** Bearer com o token OAuth em cache; renova 2 minutos antes de vencer. */
+  private async authHeader(): Promise<string> {
+    if (!this.cache || Date.now() > this.cache.expira - 120_000) {
+      const t = await RedeService.obterToken(this.pv, this.token, this.ambiente)
+      this.cache = { token: t.token, expira: t.expiraEm }
+    }
+    return `Bearer ${this.cache.token}`
   }
 
   /**
@@ -155,7 +201,7 @@ class RedeService {
     const response = await fetch(`${this.baseUrl}/transactions`, {
       method: 'POST',
       headers: {
-        'Authorization': this.authHeader,
+        'Authorization': await this.authHeader(),
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
@@ -196,7 +242,7 @@ class RedeService {
     const response = await fetch(`${this.baseUrl}/transactions`, {
       method: 'POST',
       headers: {
-        'Authorization': this.authHeader,
+        'Authorization': await this.authHeader(),
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
@@ -228,7 +274,7 @@ class RedeService {
     const response = await fetch(`${this.baseUrl}/transactions/notification-url`, {
       method: 'POST',
       headers: {
-        'Authorization': this.authHeader,
+        'Authorization': await this.authHeader(),
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -251,7 +297,7 @@ class RedeService {
 
     const response = await fetch(`${this.baseUrl}/transactions/${tid}`, {
       method: 'GET',
-      headers: { 'Authorization': this.authHeader },
+      headers: { 'Authorization': await this.authHeader() },
     })
 
     return response.json() as Promise<RedeTransactionResponse>
@@ -270,7 +316,7 @@ class RedeService {
     const options: RequestInit = {
       method: amount ? 'POST' : 'DELETE',
       headers: {
-        'Authorization': this.authHeader,
+        'Authorization': await this.authHeader(),
         'Content-Type': 'application/json',
       },
     }
