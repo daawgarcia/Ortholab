@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '@/store/auth'
 import { useNovaVersao } from '@/hooks/use-nova-versao'
 import { useTokenRefresh } from '@/hooks/use-token-refresh'
@@ -66,6 +66,17 @@ function VigiaVersao() {
   return null
 }
 
+/** Guarda a última tela fora da ficha do paciente, para o botão Voltar da ficha retornar a ela
+ *  (Planning Center, Financeiro, Dashboard…) em vez de sempre ir para a lista de pacientes. */
+function LembrarOrigemPaciente() {
+  const loc = useLocation()
+  useEffect(() => {
+    if (/^\/patients\/[^/]+/.test(loc.pathname)) return
+    try { sessionStorage.setItem('voltarPaciente', loc.pathname + loc.search) } catch { /* sem storage */ }
+  }, [loc.pathname, loc.search])
+  return null
+}
+
 function ProtectedRoute({ children, roles }: { children: React.ReactNode; roles?: string[] }) {
   const { user } = useAuthStore()
   if (!user) return <Navigate to="/login" replace />
@@ -108,6 +119,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <LembrarOrigemPaciente />
       <VigiaVersao />
       {user && pendingPushes.length > 0 && (
         <PushModal pushes={pendingPushes} onClose={clearPushes} />

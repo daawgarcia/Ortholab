@@ -1012,7 +1012,16 @@ export default function PatientDetailPage() {
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <button onClick={() => navigate('/patients')} className="text-gray-400 hover:text-gray-600">
+        <button
+          onClick={() => {
+            let destino = '/patients'
+            try { destino = sessionStorage.getItem('voltarPaciente') || '/patients' } catch { /* sem storage */ }
+            if (destino === '/login' || destino.startsWith('/trocar-senha')) destino = '/patients'
+            navigate(destino)
+          }}
+          aria-label="Voltar"
+          className="text-gray-400 hover:text-gray-600"
+        >
           <ChevronLeft className="w-5 h-5" />
         </button>
         <div className="min-w-0 flex-1">
