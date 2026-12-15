@@ -51,18 +51,58 @@ interface RedeCreateTransactionParams {
 }
 
 class RedeService {
-  private pv: string
-  private token: string
-  private baseUrl: string
+  private pv = ''
+  private token = ''
+  private baseUrl = ''
+  /** 'sandbox' | 'production' */
+  ambiente: 'sandbox' | 'production' = 'sandbox'
+  /** valor exato do cabeçalho Authorization que a Rede manda no aviso de PIX */
+  webhookAuth = ''
+  /** de onde veio a configuração em uso */
+  origem: 'tela' | 'servidor' | null = null
 
   constructor() {
-    this.pv = process.env.REDE_PV || ''
-    this.token = process.env.REDE_TOKEN || ''
+    this.aplicar({
+      pv: process.env.REDE_PV || '',
+      token: process.env.REDE_TOKEN || '',
+      ambiente: (process.env.REDE_ENV || 'sandbox').toLowerCase() === 'production' ? 'production' : 'sandbox',
+      webhookAuth: process.env.REDE_WEBHOOK_AUTH || '',
+    })
+    this.origem = this.isConfigured ? 'servidor' : null
+  }
 
-    const env = (process.env.REDE_ENV || 'sandbox').toLowerCase()
-    this.baseUrl = env === 'production'
+  /** Troca as credenciais em uso (tela Admin > Configurações > Rede). */
+  aplicar(c: { pv: string; token: string; ambiente: 'sandbox' | 'production'; webhookAuth?: string }) {
+    this.pv = c.pv
+    this.token = c.token
+    this.ambiente = c.ambiente
+    if (c.webhookAuth !== undefined) this.webhookAuth = c.webhookAuth
+    this.baseUrl = c.ambiente === 'production'
       ? 'https://api.userede.com.br/erede/v1'
       : 'https://api.userede.com.br/desenvolvedores/v1'
+  }
+
+  get pvAtual() { return this.pv }
+  get tokenAtual() { return this.token }
+  get finalChave() { return this.token ? this.token.slice(-4) : '' }
+
+  /**
+   * Confere se PV e chave são aceitos pela Rede sem criar cobrança:
+   * consulta uma referência que não existe — 401/403 = credencial recusada.
+   */
+  static async testar(pv: string, token: string, ambiente: 'sandbox' | 'production'): Promise<{ ok: boolean; status: number; mensagem: string }> {
+    const base = ambiente === 'production' ? 'https://api.userede.com.br/erede/v1' : 'https://api.userede.com.br/desenvolvedores/v1'
+    try {
+      const r = await fetch(`${base}/transactions?reference=testeconexao0001`, {
+        headers: { Authorization: 'Basic ' + Buffer.from(`${pv}:${token}`).toString('base64') },
+        signal: AbortSignal.timeout(15000),
+      })
+      if (r.status === 401 || r.status === 403) return { ok: false, status: r.status, mensagem: 'A Rede recusou o PV ou a chave de integração.' }
+      if (r.status >= 500) return { ok: false, status: r.status, mensagem: 'A Rede está instável no momento. Tente de novo em alguns minutos.' }
+      return { ok: true, status: r.status, mensagem: 'Conexão com a Rede funcionando.' }
+    } catch {
+      return { ok: false, status: 0, mensagem: 'Não foi possível falar com a Rede (tempo esgotado).' }
+    }
   }
 
   get isConfigured(): boolean {
@@ -182,7 +222,8 @@ class RedeService {
   async registerPixWebhookUrl(webhookUrl: string): Promise<void> {
     if (!this.isConfigured) throw new Error('Rede não configurada')
 
-    const token = 'Basic ' + Buffer.from(`${this.pv}:${this.token}`).toString('base64')
+    if (!this.webhookAuth) throw new Error('Senha do aviso de PIX não gerada')
+    const token = this.webhookAuth
 
     const response = await fetch(`${this.baseUrl}/transactions/notification-url`, {
       method: 'POST',

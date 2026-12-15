@@ -14,7 +14,7 @@ export async function dentistFinancialRoutes(fastify: FastifyInstance) {
   // Webhook PIX da Rede — em produção exige REDE_WEBHOOK_AUTH (Basic Auth) configurada.
   // Em dev (NODE_ENV !== 'production') aceita sem header para facilitar testes locais.
   fastify.post('/webhooks/pix', { config: { rateLimit: { max: 120, timeWindow: '1 minute' } } }, async (request, reply) => {
-    const expected = process.env.REDE_WEBHOOK_AUTH
+    const expected = fastify.rede.webhookAuth || process.env.REDE_WEBHOOK_AUTH
     const isProd = process.env.NODE_ENV === 'production'
 
     if (!expected) {

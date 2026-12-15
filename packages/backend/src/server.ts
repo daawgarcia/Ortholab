@@ -41,6 +41,7 @@ import { formsRoutes } from './modules/forms/forms.routes'
 import { videoRoutes } from './modules/videos/video.routes'
 import { contentRoutes } from './modules/content/content.routes'
 import { dentistFinancialRoutes } from './modules/dentist-financial/dentist-financial.routes'
+import { redeConfigRoutes } from './modules/integracoes/rede-config.routes'
 import { entryRoutes } from './modules/entries/entry.routes'
 import { caseApprovalRoutes } from './modules/cases/case-approval.routes'
 import { whatsappRoutes } from './modules/whatsapp/whatsapp.routes'
@@ -273,6 +274,7 @@ const start = async () => {
   await app.register(videoRoutes, { prefix: '/api/videos' })
   await app.register(contentRoutes, { prefix: '/api/content' })
   await app.register(dentistFinancialRoutes, { prefix: '/api/dentist-financial' })
+  await app.register(redeConfigRoutes, { prefix: '/api/admin/integracoes/rede' })
   await app.register(entryRoutes, { prefix: '/api/entries' })
   await app.register(caseApprovalRoutes, { prefix: '/api/cases' })
   await app.register(whatsappRoutes, { prefix: '/api/whatsapp' })
