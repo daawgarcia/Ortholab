@@ -221,6 +221,7 @@ model Case {
   entries          Entry[]
   approvalVideos   CaseApprovalVideo[]
   approvalDocs     CaseApprovalDocument[]
+  rastreios Rastreio[]
 }
 
 model Patient {
@@ -578,6 +579,26 @@ model ClinicalRecord {
 
   patient Patient @relation(fields: [patientId], references: [id])
   dentist User    @relation("DentistClinicalRecords", fields: [dentistId], references: [id])
+}
+
+/// Rastreio oficial dos Correios por caso (código vindo da etapa de postagem)
+model Rastreio {
+  id             String    @id @default(uuid())
+  caseId         String
+  codigo         String
+  situacao       String    @default("PENDENTE") // PENDENTE | EM_TRANSITO | ENTREGUE | NAO_ENCONTRADO
+  ultimoEvento   String?
+  ultimoLocal    String?
+  ultimoEventoEm DateTime?
+  entregueEm     DateTime?
+  eventos        Json?
+  consultadoEm   DateTime?
+  createdAt      DateTime  @default(now())
+
+  case Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@unique([caseId, codigo])
+  @@index([situacao, consultadoEm])
 }
 
 model WorkflowEvent {

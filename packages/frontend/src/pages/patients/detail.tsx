@@ -1,4 +1,5 @@
 import { TextoComRastreio } from '@/lib/rastreio'
+import { RastreioCaso } from '@/components/cases/rastreio-caso'
 import { useEffect, useMemo, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -53,6 +54,12 @@ function WorkflowTab({ cases, patientId }: { cases: any[]; patientId: string }) 
   const openCases = cases.filter(c => !['COMPLETED', 'SHIPPED', 'DRAFT', 'SUBMITTED'].includes(c.status))
   const completedCases = cases.filter(c => c.status === 'COMPLETED' || c.status === 'SHIPPED')
   const [selectedCase, setSelectedCase] = useState<string>(openCases[0]?.id || '')
+  const { data: rastreio } = useQuery({
+    queryKey: ['rastreio-paciente', patientId],
+    queryFn: () => api.get(`/rastreio/paciente/${patientId}`).then(r => r.data),
+    enabled: completedCases.length > 0,
+    staleTime: 60_000,
+  })
   const [notes, setNotes] = useState('')
   const [revisionNotes, setRevisionNotes] = useState('')
   const [billingForm, setBillingForm] = useState<any>({})
@@ -239,6 +246,7 @@ function WorkflowTab({ cases, patientId }: { cases: any[]; patientId: string }) 
                     {c.workflowEvents[0].notes && <span> · <TextoComRastreio texto={c.workflowEvents[0].notes} /></span>}
                   </div>
                 )}
+                <RastreioCaso itens={(rastreio?.itens || []).filter((r: any) => r.caseId === c.id)} caseId={c.id} patientId={patientId} />
               </div>
             ))
           )}

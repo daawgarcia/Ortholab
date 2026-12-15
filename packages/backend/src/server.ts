@@ -42,6 +42,9 @@ import { videoRoutes } from './modules/videos/video.routes'
 import { contentRoutes } from './modules/content/content.routes'
 import { dentistFinancialRoutes } from './modules/dentist-financial/dentist-financial.routes'
 import { redeConfigRoutes } from './modules/integracoes/rede-config.routes'
+import { correiosConfigRoutes } from './modules/integracoes/correios-config.routes'
+import { rastreioRoutes } from './modules/rastreio/rastreio.routes'
+import { startRastreioJob } from './modules/rastreio/rastreio.service'
 import { entryRoutes } from './modules/entries/entry.routes'
 import { caseApprovalRoutes } from './modules/cases/case-approval.routes'
 import { whatsappRoutes } from './modules/whatsapp/whatsapp.routes'
@@ -275,6 +278,8 @@ const start = async () => {
   await app.register(contentRoutes, { prefix: '/api/content' })
   await app.register(dentistFinancialRoutes, { prefix: '/api/dentist-financial' })
   await app.register(redeConfigRoutes, { prefix: '/api/admin/integracoes/rede' })
+  await app.register(correiosConfigRoutes, { prefix: '/api/admin/integracoes/correios' })
+  await app.register(rastreioRoutes, { prefix: '/api/rastreio' })
   await app.register(entryRoutes, { prefix: '/api/entries' })
   await app.register(caseApprovalRoutes, { prefix: '/api/cases' })
   await app.register(whatsappRoutes, { prefix: '/api/whatsapp' })
@@ -290,6 +295,7 @@ const start = async () => {
   // Iniciar job de verificação de casos parados
   startStalledCasesJob(app)
   startAvisoChecagemJob(app)
+  startRastreioJob(app)
 
   app.get(
     '/api/uploads/*',
