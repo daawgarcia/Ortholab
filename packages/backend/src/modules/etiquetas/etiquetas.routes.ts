@@ -156,7 +156,7 @@ export async function etiquetasRoutes(fastify: FastifyInstance) {
         endereco: {
           cep: end.cep, logradouro: end.logradouro, numero: end.numero,
           complemento: [end.complemento, end.clinica && end.clinica !== end.nome ? end.clinica : ''].filter(Boolean).join(' - ').slice(0, 30) || undefined,
-          bairro: end.bairro, cidade: end.cidade, uf: end.uf, regiao: end.uf, pais: 'BR',
+          bairro: end.bairro, cidade: end.cidade, uf: end.uf,
         },
       },
       codigoServico: so(cfg.codigoServico),
