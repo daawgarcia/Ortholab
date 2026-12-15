@@ -34,7 +34,7 @@ export class CorreiosApi {
       headers: {
         Authorization: 'Basic ' + Buffer.from(`${cfg.usuario}:${cfg.codigoAcesso}`).toString('base64'),
         'Content-Type': 'application/json',
-        Accept: 'application/json',
+        Accept: 'application/json', 'Accept-Language': 'pt-BR',
       },
       body: JSON.stringify({ numero: cfg.cartao }),
       signal: AbortSignal.timeout(15000),
@@ -64,7 +64,7 @@ export class CorreiosApi {
     const token = await this.token()
     const r = await fetch(`${BASE}${caminho}`, {
       method: metodo,
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', ...(corpo ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', 'Accept-Language': 'pt-BR', ...(corpo ? { 'Content-Type': 'application/json' } : {}) },
       body: corpo ? JSON.stringify(corpo) : undefined,
       signal: AbortSignal.timeout(30000),
     })
@@ -117,11 +117,15 @@ export class CorreiosApi {
   async rastrear(codigo: string): Promise<ResultadoRastro> {
     const token = await this.token()
     const r = await fetch(`${BASE}/srorastro/v1/objetos/${encodeURIComponent(codigo)}?resultado=T`, {
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', 'Accept-Language': 'pt-BR' },
       signal: AbortSignal.timeout(20000),
     })
     if (r.status === 401 || r.status === 403) { this.cache = null; throw Object.assign(new Error(`Correios rastro ${r.status}`), { status: r.status }) }
     const j: any = await r.json().catch(() => ({}))
+    if (!r.ok && r.status !== 404) {
+      const msg = Array.isArray(j?.msgs) ? j.msgs.join(' ') : `Correios rastro ${r.status}`
+      throw Object.assign(new Error(msg.slice(0, 300)), { status: r.status })
+    }
     const obj = Array.isArray(j?.objetos) ? j.objetos[0] : null
     const eventos: EventoRastro[] = (obj?.eventos || []).map((e: any) => ({
       codigo: String(e.codigo || ''),
